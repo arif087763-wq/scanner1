@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ScanToExcel Pro — Ekstraksi Foto Dokumen ke Template Excel</title>
-    <!-- Tailwind CSS untuk tampilan modern & responsif di HP maupun Desktop -->
+    <title>ScanToExcel Pro — Scanner Dokumen Fisik ke Template Excel</title>
+    <!-- Tailwind CSS untuk tampilan modern dan responsif di HP maupun Desktop -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SheetJS (XLSX) untuk membaca & menulis file Excel (.xlsx, .xlsm, .xls) langsung di browser -->
+    <!-- SheetJS (XLSX) untuk membaca dan menulis file Excel (.xlsx / .xlsm) langsung di browser -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,26 +21,26 @@
         .font-mono-code {
             font-family: 'JetBrains Mono', monospace;
         }
-        /* Scrollbar halus untuk tabel data & daftar kolom */
+        /* Scrollbar halus untuk tabel pratinjau */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
         ::-webkit-scrollbar-track {
             background: #f1f5f9;
-            border-radius: 8px;
+            border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb {
             background: #cbd5e1;
-            border-radius: 8px;
+            border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-        /* Animasi garis pemindai saat AI memproses gambar */
+        /* Animasi garis pemindai pada foto yang sedang diproses */
         @keyframes scanLine {
             0% { top: 0%; }
-            50% { top: 96%; }
+            50% { top: 92%; }
             100% { top: 0%; }
         }
         .scan-beam {
@@ -48,101 +48,95 @@
             left: 0;
             right: 0;
             height: 3px;
-            background: linear-gradient(90deg, transparent, #10b981, #34d399, #10b981, transparent);
+            background: linear-gradient(90deg, transparent, #10b981, #34d399, transparent);
             box-shadow: 0 0 12px #10b981;
-            animation: scanLine 2.2s ease-in-out infinite;
+            animation: scanLine 1.8s ease-in-out infinite;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Header / Navbar -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <!-- HEADER APLIKASI -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">ScanToExcel Pro</h1>
-                        <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">Lokal &amp; Mandiri</span>
-                    </div>
-                    <p class="text-xs text-slate-500">Scan foto dokumen fisik langsung ke kategori, kolom &amp; baris template Excel Anda</p>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">ScanToExcel <span class="text-emerald-600">Pro</span></h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Pindai Foto Dokumen Fisik &amp; Isi Otomatis ke Template Excel Pribadi</p>
                 </div>
-            </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <!-- Tombol Pengaturan API Key untuk penggunaan lokal di luar Preview -->
-                <button type="button" onclick="toggleSettingsModal(true)" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition">
-                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span id="offlineBadge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Berjalan Lokal di Browser
+                </span>
+                <button type="button" onclick="toggleSettingsModal(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
                     <span>Pengaturan API</span>
-                    <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Konten Utama -->
+    <!-- KONTEN UTAMA -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        <!-- Banner Informasi Penting mengenai Template Excel -->
-        <div id="infoBanner" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start justify-between gap-4">
+        <!-- BANNER INFO PENGGUNAAN LOKAL -->
+        <div id="infoBanner" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div class="flex items-start gap-3">
-                <div class="p-2 bg-amber-100 rounded-xl text-amber-700 mt-0.5 shrink-0">
+                <div class="p-2 bg-emerald-100 text-emerald-700 rounded-xl shrink-0 mt-0.5">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                 </div>
-                <div class="text-xs sm:text-sm text-amber-900 space-y-1">
-                    <p class="font-semibold">Cara Memuat Template Excel Anda (.xlsx / .xlsm):</p>
-                    <p class="text-amber-800 leading-relaxed">
-                        Unggah langsung file template Excel asli Anda di <strong>Langkah 1</strong>. Sistem otomatis membaca seluruh <em>Sheet</em> (termasuk <em>sheet</em> referensi/kode kategori), nama seluruh kolom, serta contoh format datanya.
-                    </p>
+                <div class="text-xs sm:text-sm text-emerald-900">
+                    <p class="font-semibold">Siap Digunakan Tanpa Hosting (File Lokal)</p>
+                    <p class="text-emerald-700 mt-0.5">Unggah template Excel Anda (<b>.xlsm</b> / <b>.xlsx</b>). <b>Sheet 1</b> otomatis diisi data hasil scan, sedangkan <b>Sheet 2</b> dibaca otomatis sebagai kamus kode kategori. Hasil unduhan otomatis berformat <b>Teks (@)</b>.</p>
                 </div>
             </div>
-            <button type="button" onclick="document.getElementById('infoBanner').classList.add('hidden')" class="text-amber-600 hover:text-amber-900 p-1 rounded-lg">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </button>
+            <button type="button" onclick="document.getElementById('infoBanner').classList.add('hidden')" class="text-xs font-medium text-emerald-700 hover:text-emerald-900 self-end sm:self-center">Tutup</button>
         </div>
 
-        <!-- Grid Langkah 1 & Langkah 2 -->
+        <!-- GRID LANGKAH 1 & LANGKAH 2 -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-            <!-- KOLOM KIRI: LANGKAH 1 (KONFIGURASI TEMPLATE EXCEL) -->
-            <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-5">
+            <!-- LANGKAH 1: KONFIGURASI TEMPLATE EXCEL -->
+            <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col justify-between space-y-5">
                 <div class="space-y-4">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">1</span>
-                            <h2 class="text-base font-bold text-slate-900">Template Excel Tujuan</h2>
+                            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center">1</span>
+                            <h2 class="font-bold text-slate-900 text-base">Template Excel Anda</h2>
                         </div>
-                        <button type="button" onclick="loadDemoTemplate()" class="text-xs font-medium text-emerald-700 hover:text-emerald-800 underline">
+                        <button type="button" onclick="loadDemoTemplate()" class="text-xs font-medium text-emerald-600 hover:text-emerald-700 underline">
                             Gunakan Contoh Template
                         </button>
                     </div>
 
-                    <!-- Area Upload File Excel -->
-                    <div id="excelDropZone" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/70 hover:bg-emerald-50/30 rounded-2xl p-5 text-center transition cursor-pointer" onclick="document.getElementById('excelFileInput').click()">
-                        <input type="file" id="excelFileInput" accept=".xlsx,.xlsm,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center mb-3">
+                    <!-- Dropzone Unggah Template Excel -->
+                    <label id="excelDropzone" for="excelTemplateInput" class="block border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/70 hover:bg-emerald-50/40 rounded-2xl p-5 text-center cursor-pointer transition">
+                        <input type="file" id="excelTemplateInput" accept=".xlsx,.xlsm,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)">
+                        <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-emerald-600 flex items-center justify-center mx-auto mb-2.5 shadow-2xs">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                             </svg>
                         </div>
-                        <p class="text-sm font-semibold text-slate-800" id="excelFileNameDisplay">Klik atau seret file Excel Anda ke sini</p>
-                        <p class="text-xs text-slate-500 mt-1">Mendukung format .xlsx, .xlsm (Macro), .xls, atau .csv</p>
-                    </div>
+                        <p class="text-sm font-semibold text-slate-800" id="excelFileNameDisplay">Klik atau seret file Excel template (.xlsm / .xlsx)</p>
+                        <p class="text-xs text-slate-500 mt-1">Struktur kolom &amp; referensi kode tersimpan otomatis di browser</p>
+                    </label>
 
-                    <!-- Konfigurasi Sheet & Baris Header (Muncul setelah file Excel dimuat) -->
+                    <!-- Konfigurasi Otomatis Sheet 1 (Tujuan) & Sheet 2 (Petunjuk Kode) -->
                     <div id="templateConfigPanel" class="hidden space-y-4 pt-2 border-t border-slate-100">
-                        <!-- Info Otomatis Sheet 1 (Tujuan) & Sheet 2 (Petunjuk Kode) -->
                         <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3 space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-emerald-900">Struktur Template Terdeteksi</span>
@@ -156,17 +150,17 @@
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                                <div class="bg-white rounded-lg px-2.5 py-2 border border-emerald-200/70">
-                                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Sheet 1 (Diisi Data)</span>
-                                    <span id="targetSheetBadge" class="font-bold text-slate-800 truncate block">Data Penduduk</span>
+                                <div class="bg-white rounded-lg border border-emerald-200 px-3 py-2">
+                                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Sheet 1 (Diisi Data)</span>
+                                    <span id="sheet1NameBadge" class="font-bold text-slate-800 truncate block mt-0.5">-</span>
                                 </div>
-                                <div class="bg-white rounded-lg px-2.5 py-2 border border-emerald-200/70">
-                                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Sheet 2+ (Petunjuk Kode)</span>
-                                    <span id="refSheetBadge" class="font-bold text-emerald-700 truncate block">Kode Data</span>
+                                <div class="bg-white rounded-lg border border-slate-200 px-3 py-2">
+                                    <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">Sheet 2+ (Petunjuk Kode)</span>
+                                    <span id="sheet2NameBadge" class="font-bold text-slate-700 truncate block mt-0.5">-</span>
                                 </div>
                             </div>
                             <p id="referenceSummaryText" class="text-[11px] text-emerald-800 leading-relaxed">
-                                Data hasil scan otomatis masuk ke Sheet 1 dan dikonversi sesuai petunjuk kode di Sheet 2.
+                                Pengisian data otomatis dikunci ke Sheet 1, sementara kode kategori dari Sheet 2 dibaca otomatis sebagai petunjuk pengisian.
                             </p>
                         </div>
 
@@ -181,28 +175,27 @@
                                 <label class="text-xs font-semibold text-slate-700">Kolom Terdeteksi (<span id="detectedColCount">0</span> Kolom)</label>
                                 <span class="text-[11px] text-slate-500">Kode kategori terdeteksi otomatis &amp; bisa diedit</span>
                             </div>
-                            <input type="text" id="columnSearchInput" oninput="renderDetectedColumnsUI()" placeholder="Cari nama kolom (misal: nik, sex, agama_id, kk_level)..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none">
-                            <div id="columnsListContainer" class="max-h-60 overflow-y-auto space-y-2 pr-1">
+                            <input type="text" id="columnSearchInput" oninput="renderDetectedColumnsUI()" placeholder="Cari nama kolom (misal: nik, ayah, ibu, pendidikan_kk_id)..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:bg-white focus:outline-none">
+                            <div id="columnsListContainer" class="max-h-56 overflow-y-auto space-y-2 pr-1">
                                 <!-- Diisi dinamis oleh JS -->
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Status Penyimpanan Lokal -->
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                     <span id="templateStatusText">Belum ada template dimuat</span>
-                    <button type="button" id="clearTemplateBtn" onclick="resetTemplate()" class="hidden text-rose-600 hover:text-rose-700 font-medium">Hapus Template</button>
+                    <button type="button" id="clearTemplateBtn" onclick="clearSavedTemplate()" class="hidden text-rose-600 hover:text-rose-700 font-medium">Hapus Template</button>
                 </div>
             </section>
 
-            <!-- KOLOM KANAN: LANGKAH 2 (FOTO & SCAN DOKUMEN FISIK) -->
-            <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-5">
+            <!-- LANGKAH 2: FOTO DOKUMEN FISIK & SCAN AI -->
+            <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col justify-between space-y-5">
                 <div class="space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">2</span>
-                            <h2 class="text-base font-bold text-slate-900">Foto / Unggah Dokumen Fisik</h2>
+                            <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center">2</span>
+                            <h2 class="font-bold text-slate-900 text-base">Foto &amp; Scan Dokumen Fisik</h2>
                         </div>
 
                         <!-- Pilihan Mode Pembacaan -->
@@ -219,41 +212,74 @@
                         </div>
                     </div>
 
-                    <!-- Tombol Aksi Kamera & Galeri -->
+                    <!-- Tombol Pengambilan Gambar (Kamera HP, Kamera Laptop, atau Galeri) -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <!-- Kamera HP langsung -->
-                        <button type="button" onclick="document.getElementById('cameraCaptureInput').click()" class="p-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                        <!-- Input Kamera Langsung (Terbaik untuk HP) -->
+                        <label for="cameraCaptureInput" class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm cursor-pointer shadow-xs transition">
+                            <input type="file" id="cameraCaptureInput" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoFilesSelected(event)">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
                             </svg>
                             <span>Ambil Foto</span>
-                        </button>
-                        <input type="file" id="cameraCaptureInput" accept="image/*" capture="environment" class="hidden" onchange="handleImageFiles(event)">
+                        </label>
 
-                        <!-- Webcam Laptop/PC -->
-                        <button type="button" onclick="openWebcamModal()" class="p-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm flex items-center justify-center gap-2 transition">
-                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <!-- Kamera Live Webcam (Untuk Laptop / PC) -->
+                        <button type="button" onclick="openWebcamModal()" class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm shadow-xs transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                             </svg>
                             <span>Kamera Live</span>
                         </button>
 
-                        <!-- Pilih Foto / Galeri -->
-                        <button type="button" onclick="document.getElementById('galleryCaptureInput').click()" class="p-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm flex items-center justify-center gap-2 transition">
-                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <!-- Pilih Banyak Foto dari File / Galeri -->
+                        <label for="galleryFilesInput" class="flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-sm cursor-pointer transition">
+                            <input type="file" id="galleryFilesInput" accept="image/*" multiple class="hidden" onchange="handlePhotoFilesSelected(event)">
+                            <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                             </svg>
                             <span>Pilih Foto</span>
-                        </button>
-                        <input type="file" id="galleryCaptureInput" accept="image/*" multiple class="hidden" onchange="handleImageFiles(event)">
+                        </label>
+                    </div>
+
+                    <!-- Menu Inputan RT & RW untuk Batch Scan Saat Ini -->
+                    <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-emerald-950">Input Wilayah Batch (RT &amp; RW)</span>
+                                <span id="activeRegionBadge" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-200/80 text-slate-700">
+                                    Baca dari foto
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="applyActiveRegionToExistingTable()" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 underline">
+                                    Terapkan ke Tabel
+                                </button>
+                                <button type="button" onclick="clearActiveRegionInputs()" class="text-[11px] font-medium text-slate-500 hover:text-rose-600 underline">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="activeRtInput" class="block text-[11px] font-semibold text-slate-700 mb-1">RT Aktif</label>
+                                <input type="text" id="activeRtInput" oninput="handleActiveRegionChange()" placeholder="Contoh: 001 atau 1" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="activeRwInput" class="block text-[11px] font-semibold text-slate-700 mb-1">RW Aktif</label>
+                                <input type="text" id="activeRwInput" oninput="handleActiveRegionChange()" placeholder="Contoh: 001 atau 0" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none">
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-emerald-800 leading-relaxed">
+                            Isi <b>RT</b> dan/atau <b>RW</b> di atas sebelum memindai tumpukan dokumen. Setiap data yang di-scan otomatis memakai RT &amp; RW ini (meskipun di foto tertulis <code>-/-</code>). Kosongkan jika ingin membaca dari foto.
+                        </p>
                     </div>
 
                     <!-- Instruksi Tambahan & Opsi Auto-Scan Langsung -->
                     <div class="space-y-2.5">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan / Konteks Tambahan untuk AI (Opsional)</label>
-                            <input type="text" id="customAiPrompt" placeholder="Contoh: Ini foto Kartu Keluarga (KK), masukkan semua anggota keluarga sesuai Kode Data..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none">
+                            <input type="text" id="customAiPrompt" placeholder="Contoh: Ini foto Kartu Keluarga (KK), masukkan semua anggota keluarga sesuai kamus kode Sheet 2..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none">
                         </div>
                         <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200/80 px-3 py-2 rounded-xl w-full">
                             <input type="checkbox" id="autoScanOnUploadCheckbox" checked class="rounded text-emerald-600 focus:ring-emerald-500">
@@ -261,20 +287,19 @@
                         </label>
                     </div>
 
-                    <!-- Antrean Foto yang Siap Di-scan -->
-                    <div id="photoQueueWrapper" class="space-y-2">
+                    <!-- Antrean Foto Dokumen -->
+                    <div class="space-y-2">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-semibold text-slate-700">Antrean Foto Dokumen (<span id="queueCount">0</span>)</span>
-                            <button type="button" id="clearQueueBtn" onclick="clearPhotoQueue()" class="hidden text-xs text-slate-500 hover:text-rose-600">Kosongkan Antrean</button>
+                            <button type="button" id="clearQueueBtn" onclick="clearPhotoQueue()" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700">Bersihkan Antrean</button>
                         </div>
 
-                        <div id="photoQueueEmpty" class="border border-dashed border-slate-200 rounded-2xl p-8 text-center bg-slate-50/50">
-                            <p class="text-sm text-slate-500">Belum ada foto dokumen yang dipilih.</p>
-                            <p class="text-xs text-slate-400 mt-1">Foto dokumen satu per satu atau unggah beberapa foto sekaligus untuk dipindai otomatis.</p>
+                        <div id="photoQueueEmpty" class="border border-dashed border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">
+                            Belum ada foto dalam antrean. Klik <b>Ambil Foto</b>, <b>Kamera Live</b>, atau <b>Pilih Foto</b> untuk mulai memindai dokumen satu per satu.
                         </div>
 
-                        <div id="photoQueueGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-60 overflow-y-auto p-1">
-                            <!-- Kartu thumbnail foto diisi dinamis -->
+                        <div id="photoQueueGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-64 overflow-y-auto p-1">
+                            <!-- Kartu thumbnail foto diisi dinamis oleh JS -->
                         </div>
                     </div>
                 </div>
@@ -299,32 +324,25 @@
             </section>
         </div>
 
-        <!-- LANGKAH 3: PRATINJAU HASIL & EKSPOR KE EXCEL -->
-        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- LANGKAH 3: HASIL PEMINDAIAN, EDIT INTERAKTIF & EKSPOR KE EXCEL -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                    <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 font-bold text-sm flex items-center justify-center">3</span>
                     <div>
-                        <h2 class="text-base font-bold text-slate-900">
-                            Hasil Scan &amp; Pemetaan Excel
-                            <span class="ml-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700"><span id="extractedRowCount">0</span> Baris</span>
-                        </h2>
-                        <p class="text-xs text-slate-500">Klik sel mana saja untuk mengedit manual sebelum mengunduh ke file Excel Anda</p>
+                        <h2 class="font-bold text-slate-900 text-base">Hasil Scan &amp; Pemetaan Excel (<span id="extractedRowCount">0</span> Baris)</h2>
+                        <p class="text-xs text-slate-500">Klik langsung pada sel tabel atau ikon formulir untuk memeriksa/mengubah data sebelum mengunduh Excel</p>
                     </div>
                 </div>
 
-                <!-- Tombol Aksi Tabel & Unduh Excel -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="addEmptyRow()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-                        + Tambah Baris
+                    <button type="button" onclick="addEmptyManualRow()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                        + Tambah Baris Manual
                     </button>
-                    <button type="button" onclick="copyTableToClipboard()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-                        Salin (Ctrl+V Excel)
+                    <button type="button" onclick="confirmClearAllRows()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 transition">
+                        Hapus Semua Baris
                     </button>
-                    <button type="button" onclick="confirmClearRows()" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
-                        Reset Tabel
-                    </button>
-                    <button type="button" onclick="exportToExcelTemplate()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm transition">
+                    <button type="button" id="downloadExcelBtn" onclick="exportToExcelTemplate()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-2 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                         </svg>
@@ -343,43 +361,43 @@
                         </label>
                         <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-slate-700">
                             <input type="radio" name="exportMode" value="upsert" onchange="toggleUpsertKeyBox()" class="text-emerald-600 focus:ring-emerald-500">
-                            <span>Perbarui baris yang cocok / isi sel kosong berdasarkan kolom kunci</span>
+                            <span>Perbarui baris yang cocok berdasarkan kolom kunci</span>
                         </label>
                         <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-slate-700">
                             <input type="radio" name="exportMode" value="replace" onchange="toggleUpsertKeyBox()" class="text-emerald-600 focus:ring-emerald-500">
-                            <span>Ganti isi tabel lama (pertahankan judul/header template)</span>
+                            <span>Ganti isi tabel lama (pertahankan header template)</span>
                         </label>
                     </div>
-                    <span class="text-slate-500 font-medium" id="existingRowsBadge">Data bawaan di sheet: 0 baris</span>
+                    <span class="text-slate-500 font-medium" id="existingRowsBadge">Data bawaan di Sheet 1: 0 baris</span>
                 </div>
 
                 <!-- Pilihan Kolom Kunci untuk Mode Perbarui Baris (Upsert) -->
                 <div id="upsertKeyContainer" class="hidden pt-2 border-t border-slate-200 flex flex-wrap items-center gap-2">
                     <span class="font-semibold text-slate-700">Kolom Kunci Pencocokan Baris:</span>
                     <select id="upsertKeyColumnSelect" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"></select>
-                    <span class="text-slate-500">(Jika data dengan nilai kunci ini sudah ada di Excel, baris tersebut akan diperbarui; jika belum, akan ditambahkan di baris baru)</span>
+                    <span class="text-slate-500">(Jika data dengan nilai kunci ini sudah ada di Excel, baris tersebut diperbarui; jika belum, ditambahkan di baris baru)</span>
                 </div>
 
-                <!-- Filter Tampilan Kolom & Format Sel Excel -->
-                <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <!-- Filter Tampilan Kolom & Format Teks Excel -->
+                <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-4">
                         <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-slate-700">
-                            <input type="checkbox" id="forceTextFormatCheckbox" checked class="rounded text-emerald-600 focus:ring-emerald-500">
-                            <span>Format seluruh sel Excel menjadi <strong>Teks (@)</strong> (mencegah teks/angka/NIK berubah saat disorot)</span>
-                        </label>
-                        <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-slate-700">
                             <input type="checkbox" id="hideEmptyColsCheckbox" onchange="renderResultTable()" class="rounded text-emerald-600 focus:ring-emerald-500">
-                            <span>Sembunyikan kolom kosong di pratinjau</span>
+                            <span>Sembunyikan kolom yang masih kosong di pratinjau tabel ini</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer font-medium text-emerald-800">
+                            <input type="checkbox" id="forceTextFormatCheckbox" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+                            <span>Format seluruh sel Excel menjadi <b>Teks (@)</b></span>
                         </label>
                     </div>
                     <span id="visibleColsSummary" class="text-slate-500"></span>
                 </div>
             </div>
 
-            <!-- Kontainer Tabel Responsif -->
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="min-w-full divide-y divide-slate-200 text-sm" id="resultDataTable">
-                    <thead class="bg-slate-100" id="resultTableHead">
+            <!-- Tabel Hasil Pemindaian -->
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                <table class="min-w-full divide-y divide-slate-200 text-sm" id="resultTable">
+                    <thead class="bg-slate-50" id="resultTableHead">
                         <tr>
                             <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Silakan unggah template Excel pada Langkah 1 untuk menampilkan kolom</th>
                         </tr>
@@ -396,92 +414,106 @@
         </section>
     </main>
 
-    <!-- MODAL WEBCAM LIVE (UNTUK LAPTOP / DESKTOP) -->
-    <div id="webcamModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200">
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        ScanToExcel Pro — Penyimpanan lokal di browser Anda (Data &amp; template tidak dikirim ke server pihak ketiga selain API Gemini saat pemindaian).
+    </footer>
+
+    <!-- MODAL WEBCAM LIVE (LAPTOP / PC) -->
+    <div id="webcamModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-xl border border-slate-200">
             <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Ambil Foto Dokumen via Kamera</h3>
-                <button type="button" onclick="closeWebcamModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Kamera Live — Posisikan Dokumen Fisik</h3>
+                <button type="button" onclick="closeWebcamModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <div class="bg-black relative aspect-video flex items-center justify-center overflow-hidden">
-                <video id="webcamVideo" autoplay playsinline class="w-full h-full object-contain"></video>
+            <div class="p-4 bg-black relative flex items-center justify-center">
+                <video id="webcamVideo" autoplay playsinline class="w-full max-h-[60vh] rounded-xl object-contain"></video>
                 <canvas id="webcamCanvas" class="hidden"></canvas>
             </div>
-            <div class="p-4 bg-slate-50 flex items-center justify-between gap-3">
-                <span class="text-xs text-slate-500">Pastikan tulisan pada dokumen terlihat jelas &amp; tidak silau</span>
+            <div class="px-5 py-4 bg-slate-50 flex items-center justify-between gap-3">
+                <span class="text-xs text-slate-500">Pastikan tulisan pada dokumen terlihat terang &amp; jelas</span>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeWebcamModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium">Batal</button>
-                    <button type="button" onclick="captureWebcamFrame()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm">Jepret Foto</button>
+                    <button type="button" onclick="closeWebcamModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50">Batal</button>
+                    <button type="button" onclick="captureWebcamPhoto()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-xs">Jepret Foto</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL PENGATURAN API KEY (OPSIONAL UNTUK PENGGUNAAN LOKAL FILE://) -->
-    <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+    <!-- MODAL PENGATURAN API KEY PRIBADI (UNTUK PENGGUNAAN FILE LOKAL TANPA HOSTING) -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="font-bold text-slate-900 text-base">Pengaturan Gemini API (Mode Lokal)</h3>
-                <button type="button" onclick="toggleSettingsModal(false)" class="p-1 rounded-lg text-slate-500 hover:bg-slate-100">
+                <h3 class="font-bold text-slate-900 text-base">Pengaturan Gemini API Key</h3>
+                <button type="button" onclick="toggleSettingsModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed">
-                Jika Anda membuka file HTML ini langsung dari komputer/HP Anda (tanpa hosting), masukkan <strong>Gemini API Key</strong> gratis dari Google AI Studio di bawah ini agar fitur OCR/Scan berjalan mandiri. Data tersimpan aman hanya di browser perangkat Anda.
+                Jika Anda membuka file HTML ini langsung secara lokal di perangkat pribadi (tanpa hosting), masukkan <b>Gemini API Key</b> pribadi Anda di bawah ini. Kunci ini hanya disimpan di browser perangkat Anda (<code class="font-mono-code bg-slate-100 px-1 rounded">localStorage</code>).
             </p>
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key (Opsional di Preview)</label>
-                <input type="password" id="customApiKeyInput" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono-code focus:border-emerald-500 focus:outline-none">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key</label>
+                <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono-code focus:border-emerald-500 focus:outline-none">
             </div>
             <div class="flex items-center justify-end gap-2 pt-2">
-                <button type="button" onclick="toggleSettingsModal(false)" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold">Tutup</button>
-                <button type="button" onclick="saveApiKeySetting()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Simpan Pengaturan</button>
+                <button type="button" onclick="toggleSettingsModal(false)" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200">Tutup</button>
+                <button type="button" onclick="saveApiKeySetting()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700">Simpan API Key</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL PRATINJAU FOTO DOKUMEN -->
-    <div id="imagePreviewModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeImagePreview()">
-        <div class="max-w-3xl max-h-[90vh] bg-white rounded-2xl overflow-hidden shadow-2xl p-2" onclick="event.stopPropagation()">
-            <img id="previewModalImg" src="" alt="Pratinjau Dokumen" class="max-h-[82vh] w-auto mx-auto rounded-xl object-contain">
-            <div class="pt-2 px-2 flex justify-between items-center">
-                <span id="previewModalCaption" class="text-xs font-medium text-slate-600"></span>
-                <button type="button" onclick="closeImagePreview()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Tutup</button>
+    <!-- MODAL PRATINJAU GAMBAR PENUH -->
+    <div id="imagePreviewModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeImagePreview()">
+        <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                <span id="previewImageTitle" class="text-xs font-semibold text-slate-700 truncate">Pratinjau Dokumen</span>
+                <button type="button" onclick="closeImagePreview()" class="p-1 rounded-lg text-slate-500 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-3 bg-slate-950 flex items-center justify-center">
+                <img id="previewImageEl" src="" alt="Pratinjau Dokumen" class="max-h-[78vh] w-auto object-contain rounded-lg">
             </div>
         </div>
     </div>
 
-    <!-- MODAL EDIT LENGKAP BARIS (FORMULIR VERTIKAL UNTUK SEMUA KOLOM & DROPDOWN KODE) -->
-    <div id="rowDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeRowDetailModal()">
-        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+    <!-- MODAL EDIT FORMULIR DETAIL LENGKAP PER BARIS (UNTUK 43 KOLOM) -->
+    <div id="rowDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeRowDetailModal()">
+        <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
             <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <div>
-                    <h3 id="rowDetailModalTitle" class="font-bold text-slate-900 text-sm sm:text-base">Edit Detail Lengkap Baris</h3>
-                    <p class="text-xs text-slate-500">Kolom berkode otomatis menampilkan pilihan dari sheet kamus kode</p>
+                    <h3 id="rowDetailTitle" class="font-bold text-slate-900 text-sm sm:text-base">Edit Detail Lengkap Baris</h3>
+                    <p class="text-xs text-slate-500">Periksa seluruh 43 kolom &amp; pilih kode kategori sesuai petunjuk Sheet 2</p>
                 </div>
                 <button type="button" onclick="closeRowDetailModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <div id="rowDetailFieldsContainer" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <!-- Field form diisi dinamis oleh JS -->
+            <div class="flex-1 overflow-y-auto p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div id="rowDetailPhotoPane" class="lg:col-span-5 bg-slate-950 rounded-xl p-2 flex items-center justify-center max-h-[68vh] sticky top-0">
+                    <img id="rowDetailPhotoImg" src="" alt="Bukti Foto" class="max-h-[64vh] w-auto object-contain rounded-lg">
+                </div>
+                <div id="rowDetailFieldsPane" class="lg:col-span-7 space-y-2.5 max-h-[68vh] overflow-y-auto pr-1">
+                    <!-- Diisi dinamis oleh JS -->
+                </div>
             </div>
             <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
                 <span class="text-xs text-slate-500">Perubahan tersimpan otomatis ke tabel</span>
-                <button type="button" onclick="closeRowDetailModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm">Selesai</button>
+                <button type="button" onclick="closeRowDetailModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs">Selesai</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL KAMUS KODE LENGKAP DARI SHEET 2 -->
-    <div id="codeDictionaryModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeCodeDictionaryModal()">
+    <div id="codeDictionaryModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeCodeDictionaryModal()">
         <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
             <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
                 <div>
                     <h3 class="font-bold text-slate-900 text-sm sm:text-base">Kamus Kode Kategori Terdeteksi (Sheet 2)</h3>
-                    <p class="text-xs text-slate-500">Daftar lengkap kode ID yang otomatis dicocokkan ke kolom Sheet 1</p>
+                    <p class="text-xs text-slate-500">Daftar lengkap kode ID yang otomatis dicocokkan ke kolom Sheet 1 (kecuali agama_id yang menggunakan nama agama)</p>
                 </div>
                 <button type="button" onclick="closeCodeDictionaryModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -497,114 +529,331 @@
     </div>
 
     <!-- MODAL KONFIRMASI KUSTOM (PENGGANTI confirm() BAWAAN BROWSER) -->
-    <div id="confirmDialogModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4">
-            <h3 id="confirmDialogTitle" class="font-bold text-slate-900 text-base">Konfirmasi</h3>
-            <p id="confirmDialogMessage" class="text-sm text-slate-600"></p>
-            <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeConfirmDialog()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold">Batal</button>
-                <button type="button" id="confirmDialogYesBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Ya, Lanjutkan</button>
+    <div id="customConfirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
+            <h3 id="confirmModalTitle" class="font-bold text-slate-900 text-base">Konfirmasi</h3>
+            <p id="confirmModalMessage" class="text-xs sm:text-sm text-slate-600"></p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200">Batal</button>
+                <button type="button" onclick="closeConfirmModal(true)" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700">Ya, Lanjutkan</button>
             </div>
         </div>
     </div>
 
-    <!-- NOTIFIKASI TOAST (PENGGANTI alert() BAWAAN BROWSER) -->
-    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <!-- NOTIFIKASI TOAST -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <script>
         // =========================================================================
-        // STATE APLIKASI UTAMA
+        // STATE APLIKASI & PENYIMPANAN LOKAL
         // =========================================================================
-        const STORAGE_KEY_TEMPLATE = 'scantoexcel_template_v1';
-        const STORAGE_KEY_ROWS = 'scantoexcel_rows_v1';
-        const STORAGE_KEY_API = 'scantoexcel_apikey_v1';
+        const STORAGE_KEY_API = 'scantoexcel_gemini_api_key';
+        const STORAGE_KEY_TEMPLATE = 'scantoexcel_template_meta_v2';
+        const STORAGE_KEY_ROWS = 'scantoexcel_extracted_rows_v2';
+        const STORAGE_KEY_REGION = 'scantoexcel_active_region_v1';
 
-        let workbookBase64 = null;         // Menyimpan file Excel asli dalam base64 agar struktur sheet tetap utuh
-        let workbookObj = null;            // Objek Workbook SheetJS
+        let workbookBase64 = null;       // Menyimpan file Excel asli dalam Base64 agar bisa diisi & diunduh ulang
+        let workbookObj = null;          // Objek workbook SheetJS
         let originalFileName = 'Template_Data.xlsx';
-        let selectedSheetName = '';
-        let headerRowIndex = 0;            // Indeks baris (0-based) tempat judul kolom berada
-        let detectedHeaders = [];          // Array string nama kolom Excel
-        let columnHints = {};              // Petunjuk kategori/format per indeks kolom { 0: "Format DD/MM/YYYY", ... }
-        let sampleColumnValues = {};       // Contoh nilai bawaan dari sheet target per indeks kolom
-        let workbookReferenceContext = ''; // Ringkasan tabel referensi / kode kategori dari sheet 2+ di workbook
-        let columnCodeMaps = {};           // Kamus kode terstruktur { colNameLower: { rawName, idToLabel: {}, labelToId: {} } }
-        let existingDataRowCount = 0;      // Jumlah baris data yang sudah ada di sheet template
+        let selectedSheetName = '';      // Selalu dikunci ke Sheet 1 (Sheet Utama)
+        let headerRowIndex = 0;          // Indeks baris (0-based) tempat judul kolom berada
+        let detectedHeaders = [];        // Array string nama kolom Excel Sheet 1
+        let columnHints = {};            // Petunjuk kategori/format per indeks kolom
+        let sampleColumnValues = {};     // Contoh nilai bawaan dari Sheet 1 per indeks kolom
+        let columnCodeMaps = {};         // Kamus kode ID dari Sheet 2 { "sex": { rawName: "sex", idToLabel: { "1": "LAKI-LAKI" }, labelToId: { "laki-laki": "1" } } }
+        let existingDataRowCount = 0;    // Jumlah baris data yang sudah ada di Sheet 1
 
         let extractionMode = 'auto';     // 'auto' (KK/Tabel/Satuan), 'single' (1 foto = 1 baris), atau 'multi' (1 foto = banyak baris)
         let photoQueue = [];             // Array objek { id, name, dataUrl, status: 'pending'|'scanning'|'done'|'error', errorMsg }
-        let extractedRows = [];          // Array objek { id, photoThumb, photoName, values: [...] }
-        let webcamStream = null;         // Stream kamera live
-        let pendingConfirmAction = null; // Callback dialog konfirmasi
+        let extractedRows = [];          // Array objek { id, photoThumb, photoName, values: [...], warningNote: '' }
+        let webcamStream = null;
+        let confirmCallback = null;
 
-        window.onload = function () {
-            updateApiStatusDot();
-            setupExcelDropZone();
-            restoreFromLocalStorage();
+        // =========================================================================
+        // INISIALISASI SAAT HALAMAN DIMUAT
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            restoreActiveRegionFromStorage();
+            restoreStateFromLocalStorage();
+            setupDragAndDropExcel();
+        });
+
+        // =========================================================================
+        // PENGELOLAAN INPUT RT & RW BATCH SCAN AKTIF
+        // =========================================================================
+        function getActiveRegionValues() {
+            const rt = (document.getElementById('activeRtInput')?.value || '').trim();
+            const rw = (document.getElementById('activeRwInput')?.value || '').trim();
+            return { rt, rw };
+        }
+
+        function handleActiveRegionChange() {
+            const { rt, rw } = getActiveRegionValues();
+            try {
+                localStorage.setItem(STORAGE_KEY_REGION, JSON.stringify({ rt, rw }));
+            } catch (e) {
+                console.warn('Gagal menyimpan RT/RW aktif:', e);
+            }
+            updateActiveRegionBadge();
+        }
+
+        function updateActiveRegionBadge() {
+            const badge = document.getElementById('activeRegionBadge');
+            if (!badge) return;
+            const { rt, rw } = getActiveRegionValues();
+            if (rt || rw) {
+                const parts = [];
+                if (rt) parts.push(`RT ${rt}`);
+                if (rw) parts.push(`RW ${rw}`);
+                badge.textContent = `Aktif: ${parts.join(' / ')}`;
+                badge.className = 'px-2.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-600 text-white';
+            } else {
+                badge.textContent = 'Baca dari foto';
+                badge.className = 'px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-200/80 text-slate-700';
+            }
+        }
+
+        function clearActiveRegionInputs() {
+            const rtEl = document.getElementById('activeRtInput');
+            const rwEl = document.getElementById('activeRwInput');
+            if (rtEl) rtEl.value = '';
+            if (rwEl) rwEl.value = '';
+            handleActiveRegionChange();
+            showToast('Input RT & RW dikosongkan (kembali membaca dari foto).', 'info');
+        }
+
+        function restoreActiveRegionFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_REGION);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.rt && document.getElementById('activeRtInput')) {
+                        document.getElementById('activeRtInput').value = parsed.rt;
+                    }
+                    if (parsed.rw && document.getElementById('activeRwInput')) {
+                        document.getElementById('activeRwInput').value = parsed.rw;
+                    }
+                }
+            } catch (e) {
+                console.warn('Gagal memulihkan RT/RW aktif:', e);
+            }
+            updateActiveRegionBadge();
+        }
+
+        /**
+         * Menerapkan nilai RT dan/atau RW yang sedang diinput pengguna ke array nilai satu baris
+         */
+        function applyActiveRegionToRowValues(rowValues, headersList) {
+            const { rt, rw } = getActiveRegionValues();
+            if (!rt && !rw) return rowValues;
+
+            const updated = [...rowValues];
+            headersList.forEach((hdr, idx) => {
+                const key = String(hdr || '').trim().toLowerCase();
+                if (rt && (key === 'rt' || key === 'no_rt' || key === 'nomor_rt')) {
+                    updated[idx] = rt;
+                }
+                if (rw && (key === 'rw' || key === 'no_rw' || key === 'nomor_rw')) {
+                    updated[idx] = rw;
+                }
+            });
+            return updated;
+        }
+
+        /**
+         * Menerapkan input RT & RW aktif ke seluruh baris yang sudah ada di tabel pratinjau
+         */
+        function applyActiveRegionToExistingTable() {
+            const { rt, rw } = getActiveRegionValues();
+            if (!rt && !rw) {
+                showToast('Isi nilai RT atau RW terlebih dahulu sebelum menerapkan ke tabel.', 'warning');
+                return;
+            }
+            if (extractedRows.length === 0 || detectedHeaders.length === 0) {
+                showToast('Belum ada baris data di tabel pratinjau.', 'info');
+                return;
+            }
+
+            extractedRows = extractedRows.map(rowObj => ({
+                ...rowObj,
+                values: applyActiveRegionToRowValues(rowObj.values, detectedHeaders)
+            }));
+            saveRowsToLocalStorage();
             renderResultTable();
-        };
+            showToast(`RT/RW aktif berhasil diterapkan ke ${extractedRows.length} baris di tabel!`, 'success');
+        }
 
         // =========================================================================
-        // PENGATURAN API KEY (MODE LOKAL MANDIRI)
+        // UTILITAS TANGGAL, AGAMA & NAMA KOLOM
         // =========================================================================
-        function toggleSettingsModal(show) {
-            const modal = document.getElementById('settingsModal');
-            if (!modal) return;
-            if (show) {
-                document.getElementById('customApiKeyInput').value = localStorage.getItem(STORAGE_KEY_API) || '';
-                modal.classList.remove('hidden');
+        function isDateColumnName(colName) {
+            const lower = String(colName || '').trim().toLowerCase();
+            return lower.includes('tanggal') || lower.includes('tgl') || lower.includes('date');
+        }
+
+        function getPreferredReligionCase(codeMap) {
+            const sample = String(sampleColumnValues[
+                detectedHeaders.findIndex(h => h.trim().toLowerCase() === 'agama_id')
+            ] || '').trim();
+            if (sample && sample === sample.toUpperCase()) return 'UPPER';
+            return 'TITLE';
+        }
+
+        function getAvailableReligionNames() {
+            const agamaMap = columnCodeMaps['agama_id'];
+            const prefCase = getPreferredReligionCase(agamaMap);
+            const rawNames = agamaMap
+                ? Object.values(agamaMap.idToLabel)
+                : ['Islam', 'Kristen', 'Katholik', 'Hindu', 'Budha', 'Khonghucu', 'Kepercayaan Terhadap Tuhan YME'];
+
+            return rawNames.map(name => {
+                const clean = String(name).trim();
+                if (prefCase === 'UPPER') return clean.toUpperCase();
+                return clean.split(/\s+/).map(w => {
+                    if (w.toUpperCase() === 'YME') return 'YME';
+                    return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+                }).join(' ');
+            });
+        }
+
+        function normalizeReligionValue(rawVal) {
+            const clean = String(rawVal ?? '').trim();
+            if (!clean) return '';
+
+            const agamaMap = columnCodeMaps['agama_id'];
+            const prefCase = getPreferredReligionCase(agamaMap);
+            let resolvedLabel = clean;
+
+            if (agamaMap && agamaMap.idToLabel[clean] !== undefined) {
+                resolvedLabel = agamaMap.idToLabel[clean];
             } else {
-                modal.classList.add('hidden');
+                const lower = clean.toLowerCase();
+                if (lower.includes('islam')) resolvedLabel = 'Islam';
+                else if (lower.includes('katolik') || lower.includes('katholik')) resolvedLabel = 'Katholik';
+                else if (lower.includes('kristen') || lower.includes('protestan')) resolvedLabel = 'Kristen';
+                else if (lower.includes('hindu')) resolvedLabel = 'Hindu';
+                else if (lower.includes('budha') || lower.includes('buddha')) resolvedLabel = 'Budha';
+                else if (lower.includes('konghucu') || lower.includes('khonghucu')) resolvedLabel = 'Khonghucu';
+                else if (lower.includes('kepercayaan')) resolvedLabel = 'Kepercayaan Terhadap Tuhan YME';
+                else if (agamaMap) {
+                    for (const [lblKey, codeId] of Object.entries(agamaMap.labelToId)) {
+                        if (lblKey === lower || lblKey.includes(lower) || lower.includes(lblKey)) {
+                            resolvedLabel = agamaMap.idToLabel[codeId];
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (prefCase === 'UPPER') return resolvedLabel.toUpperCase();
+            return resolvedLabel.split(/\s+/).map(w => {
+                if (w.toUpperCase() === 'YME') return 'YME';
+                return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+            }).join(' ');
+        }
+
+        /**
+         * Menormalkan berbagai bentuk tanggal (serial Excel, Date string "Mon Dec 31 1990...",
+         * YYYY-MM-DD, DD-MM-YYYY) menjadi teks bersih DD/MM/YYYY (misal: "17/09/1993").
+         */
+        function normalizeDateString(rawVal, sampleHint = '') {
+            const clean = String(rawVal ?? '').trim();
+            if (!clean) return '';
+
+            const sep = sampleHint.includes('-') ? '-' : '/';
+            const pad2 = (n) => String(n).padStart(2, '0');
+
+            // 1. Jika sudah berformat DD/MM/YYYY atau DD-MM-YYYY
+            const dmyMatch = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+            if (dmyMatch) {
+                return `${pad2(dmyMatch[1])}${sep}${pad2(dmyMatch[2])}${sep}${dmyMatch[3]}`;
+            }
+
+            // 2. Jika berformat ISO YYYY-MM-DD atau YYYY/MM/DD
+            const ymdMatch = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[T\s].*)?$/);
+            if (ymdMatch) {
+                return `${pad2(ymdMatch[3])}${sep}${pad2(ymdMatch[2])}${sep}${ymdMatch[1]}`;
+            }
+
+            // 3. Jika angka serial tanggal Excel (misal 34229 -> 17/09/1993)
+            if (/^\d{4,5}(\.\d+)?$/.test(clean)) {
+                const serial = Math.floor(Number(clean));
+                if (serial > 1000 && serial < 100000) {
+                    const utcDays = serial - 25569;
+                    const dt = new Date(utcDays * 86400 * 1000);
+                    if (!isNaN(dt.getTime())) {
+                        return `${pad2(dt.getUTCDate())}${sep}${pad2(dt.getUTCMonth() + 1)}${sep}${dt.getUTCFullYear()}`;
+                    }
+                }
+            }
+
+            // 4. Jika string JS Date seperti "Mon Dec 31 1990 00:00:00 GMT+0800..."
+            const monthMap = {
+                jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06',
+                jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12',
+                januari: '01', februari: '02', maret: '03', april: '04', mei: '05', juni: '06',
+                juli: '07', agustus: '08', september: '09', oktober: '10', november: '11', desember: '12'
+            };
+            const jsDateMatch = clean.match(/\b([A-Za-z]{3,9})\s+(\d{1,2})\s+(\d{4})\b/);
+            if (jsDateMatch) {
+                const mKey = jsDateMatch[1].toLowerCase();
+                if (monthMap[mKey]) {
+                    return `${pad2(jsDateMatch[2])}${sep}${monthMap[mKey]}${sep}${jsDateMatch[3]}`;
+                }
+            }
+
+            // 5. Format teks Indonesia "17 September 1993"
+            const idDateMatch = clean.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})$/);
+            if (idDateMatch) {
+                const mKey = idDateMatch[2].toLowerCase();
+                if (monthMap[mKey]) {
+                    return `${pad2(idDateMatch[1])}${sep}${monthMap[mKey]}${sep}${idDateMatch[3]}`;
+                }
+            }
+
+            return clean;
+        }
+
+        function updateSheetRoleBadges() {
+            const s1Badge = document.getElementById('sheet1NameBadge');
+            const s2Badge = document.getElementById('sheet2NameBadge');
+            if (!workbookObj) return;
+
+            const s1Name = workbookObj.SheetNames[0] || '-';
+            const otherNames = workbookObj.SheetNames.slice(1);
+            if (s1Badge) s1Badge.textContent = s1Name;
+            if (s2Badge) {
+                s2Badge.textContent = otherNames.length > 0 ? otherNames.join(', ') : 'Tidak ada sheet tambahan';
             }
         }
 
-        function saveApiKeySetting() {
-            const val = document.getElementById('customApiKeyInput').value.trim();
-            if (val) {
-                localStorage.setItem(STORAGE_KEY_API, val);
-                showToast('Gemini API Key berhasil disimpan di browser lokal Anda.', 'success');
-            } else {
-                localStorage.removeItem(STORAGE_KEY_API);
-                showToast('API Key kustom dihapus. Menggunakan mode bawaan.', 'info');
-            }
-            updateApiStatusDot();
-            toggleSettingsModal(false);
-        }
-
-        function updateApiStatusDot() {
-            const dot = document.getElementById('apiStatusDot');
-            if (!dot) return;
-            const hasKey = Boolean(localStorage.getItem(STORAGE_KEY_API));
-            dot.className = hasKey ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-400';
-        }
-
         // =========================================================================
-        // LANGKAH 1: UNGGAH & BACA STRUKTUR TEMPLATE EXCEL
+        // LANGKAH 1: MEMBACA & MENGELOLA FILE TEMPLATE EXCEL
         // =========================================================================
-        function setupExcelDropZone() {
-            const dropZone = document.getElementById('excelDropZone');
-            if (!dropZone) return;
+        function setupDragAndDropExcel() {
+            const dropzone = document.getElementById('excelDropzone');
+            if (!dropzone) return;
 
             ['dragenter', 'dragover'].forEach(evtName => {
-                dropZone.addEventListener(evtName, (e) => {
+                dropzone.addEventListener(evtName, (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    dropZone.classList.add('border-emerald-500', 'bg-emerald-50/60');
+                    dropzone.classList.add('border-emerald-500', 'bg-emerald-50/60');
                 });
             });
 
             ['dragleave', 'drop'].forEach(evtName => {
-                dropZone.addEventListener(evtName, (e) => {
+                dropzone.addEventListener(evtName, (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/60');
+                    dropzone.classList.remove('border-emerald-500', 'bg-emerald-50/60');
                 });
             });
 
-            dropZone.addEventListener('drop', (e) => {
-                const files = e.dataTransfer?.files;
-                if (files && files.length > 0) {
-                    processExcelFile(files[0]);
+            dropzone.addEventListener('drop', (e) => {
+                const file = e.dataTransfer?.files?.[0];
+                if (file) {
+                    processExcelFile(file);
                 }
             });
         }
@@ -617,34 +866,26 @@
         }
 
         function processExcelFile(file) {
-            originalFileName = file.name || 'Template_Data.xlsx';
+            originalFileName = file.name;
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = function (e) {
                 try {
-                    const data = new Uint8Array(e.target.result);
-                    workbookBase64 = arrayBufferToBase64(data);
-                    const uint8 = base64ToUint8Array(workbookBase64);
-                    workbookObj = XLSX.read(uint8, { type: 'array', cellStyles: true });
-                    if (!workbookObj || !workbookObj.SheetNames || workbookObj.SheetNames.length === 0) {
-                        showToast('File Excel kosong atau tidak dapat dibaca.', 'error');
+                    const arrayBuffer = e.target.result;
+                    const uint8 = new Uint8Array(arrayBuffer);
+                    workbookBase64 = uint8ArrayToBase64(uint8);
+                    workbookObj = XLSX.read(uint8, { type: 'array', cellDates: false });
+
+                    if (!workbookObj.SheetNames || workbookObj.SheetNames.length === 0) {
+                        showToast('File Excel kosong atau tidak memiliki sheet.', 'error');
                         return;
                     }
 
-                    // Sheet 1 selalu menjadi tujuan pengisian data, sedangkan Sheet 2+ menjadi kamus petunjuk kode
+                    // Selalu kunci Sheet 1 sebagai sheet pengisian data utama
                     selectedSheetName = workbookObj.SheetNames[0];
                     columnHints = {};
-
                     updateSheetRoleBadges();
                     autoDetectHeaderRow();
                     autoExtractWorkbookReferences(false);
-                    if (extractedRows.length > 0) {
-                        extractedRows = extractedRows.map(r => ({
-                            ...r,
-                            values: normalizeExtractedRowWithCodeMaps(r.values, detectedHeaders)
-                        }));
-                        saveRowsToLocalStorage();
-                        renderResultTable();
-                    }
                     saveTemplateToLocalStorage();
 
                     document.getElementById('excelFileNameDisplay').textContent = `File Aktif: ${originalFileName}`;
@@ -661,286 +902,137 @@
         }
 
         /**
-         * Memperbarui label nama Sheet 1 (Tujuan Pengisian Data) dan Sheet 2+ (Kamus Petunjuk Kode)
-         */
-        function updateSheetRoleBadges() {
-            if (!workbookObj || !workbookObj.SheetNames) return;
-            const targetBadge = document.getElementById('targetSheetBadge');
-            const refBadge = document.getElementById('refSheetBadge');
-            if (targetBadge) {
-                targetBadge.textContent = workbookObj.SheetNames[0] || 'Sheet 1';
-            }
-            if (refBadge) {
-                const refSheets = workbookObj.SheetNames.slice(1);
-                refBadge.textContent = refSheets.length > 0 ? refSheets.join(', ') : 'Tidak ada sheet tambahan';
-            }
-        }
-
-        /**
-         * Membuat dan memuat contoh template Excel kependudukan (Sheet 1: Data Penduduk, Sheet 2: Kode Data)
+         * Membuat contoh template Excel siap pakai untuk pengujian cepat
          */
         function loadDemoTemplate() {
-            try {
-                const wb = XLSX.utils.book_new();
-                const sheet1Data = [
-                    ['alamat', 'dusun', 'rw', 'rt', 'nama', 'nomor_kk', 'nik', 'sex', 'tempatlahir', 'tanggallahir', 'agama_id', 'pendidikan_kk_id', 'pekerjaan_id', 'status_kawin', 'kk_level', 'warganegara_id', 'nama_ayah', 'nama_ibu'],
-                    ['JL. MERDEKA NO. 10', 'SABINTANG', '0', '2', 'CONTOH NAMA', '5203112910120001', '5203111709930001', '1', 'MATARAM', '17/09/1993', '1', '8', '84', '2', '1', '1', 'NAMA AYAH', 'NAMA IBU']
-                ];
-                const sheet2Data = [
-                    ['sex', 'id', 'agama_id', 'id', 'pendidikan_kk_id', 'id', 'kk_level', 'id', 'status_kawin', 'id', 'warganegara_id', 'id'],
-                    ['LAKI-LAKI', '1', 'ISLAM', '1', 'TIDAK / BELUM SEKOLAH', '1', 'KEPALA KELUARGA', '1', 'BELUM KAWIN', '1', 'WNI', '1'],
-                    ['PEREMPUAN', '2', 'KRISTEN', '2', 'BELUM TAMAT SD/SEDERAJAT', '2', 'SUAMI', '2', 'KAWIN', '2', 'WNA', '2'],
-                    ['', '', 'KATHOLIK', '3', 'TAMAT SD / SEDERAJAT', '3', 'ISTERI', '3', 'CERAI HIDUP', '3', '', ''],
-                    ['', '', 'HINDU', '4', 'SLTP/SEDERAJAT', '4', 'ANAK', '4', 'CERAI MATI', '4', '', ''],
-                    ['', '', 'BUDHA', '5', 'SLTA / SEDERAJAT', '5', 'MENANTU', '5', '', '', '', ''],
-                    ['', '', 'KHONGHUCU', '6', 'DIPLOMA I / II', '6', 'CUCU', '6', '', '', '', ''],
-                    ['', '', '', '', 'AKADEMI/ DIPLOMA III/S. MUDA', '7', 'ORANGTUA', '7', '', '', '', ''],
-                    ['', '', '', '', 'DIPLOMA IV/ STRATA I', '8', 'MERTUA', '8', '', '', '', ''],
-                    ['', '', '', '', 'STRATA II', '9', 'FAMILI LAIN', '9', '', '', '', '']
-                ];
+            const wb = XLSX.utils.book_new();
+            const sheet1Data = [
+                ['alamat', 'dusun', 'rw', 'rt', 'nama', 'no_kk', 'nik', 'sex', 'tempatlahir', 'tanggallahir', 'agama_id', 'pendidikan_kk_id', 'pendidikan_sedang_id', 'pekerjaan_id', 'status_kawin', 'kk_level', 'warganegara_id', 'nama_ayah', 'nama_ibu'],
+                ['MAMA', 'SABINTANG', '0', '2', 'CONTOH PENDUDUK', '5203112006110044', '5203112106840002', '1', 'BANGLE', '21/06/1984', 'Islam', '3', '', '14', '2', '1', '1', 'MAIN', 'RUMESAH']
+            ];
+            const sheet2Data = [
+                ['sex', 'id', 'agama_id', 'id', 'pendidikan_kk_id', 'id', 'status_kawin', 'id', 'kk_level', 'id'],
+                ['LAKI-LAKI', '1', 'ISLAM', '1', 'TIDAK / BELUM SEKOLAH', '1', 'BELUM KAWIN', '1', 'KEPALA KELUARGA', '1'],
+                ['PEREMPUAN', '2', 'KRISTEN', '2', 'BELUM TAMAT SD/SEDERAJAT', '2', 'KAWIN', '2', 'SUAMI', '2'],
+                ['', '', 'KATHOLIK', '3', 'TAMAT SD / SEDERAJAT', '3', 'CERAI HIDUP', '3', 'ISTRI', '3'],
+                ['', '', 'HINDU', '4', 'SLTP/SEDERAJAT', '4', 'CERAI MATI', '4', 'ANAK', '4'],
+                ['', '', 'BUDHA', '5', 'SLTA / SEDERAJAT', '5', '', '', 'MENANTU', '5'],
+                ['', '', 'KHONGHUCU', '6', 'DIPLOMA I / II', '6', '', '', 'CUCU', '6'],
+                ['', '', '', '', 'AKADEMI/ DIPLOMA III/S. MUDA', '7', '', '', 'ORANGTUA', '7'],
+                ['', '', '', '', 'DIPLOMA IV/ STRATA I', '8', '', '', 'MERTUA', '8'],
+                ['', '', '', '', 'STRATA II', '9', '', '', 'FAMILI LAIN', '9'],
+                ['', '', '', '', 'STRATA III', '10', '', '', 'PEMBANTU', '10']
+            ];
+            const ws1 = XLSX.utils.aoa_to_sheet(sheet1Data);
+            const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
+            XLSX.utils.book_append_sheet(wb, ws1, 'Data Penduduk');
+            XLSX.utils.book_append_sheet(wb, ws2, 'Kode Data');
 
-                const ws1 = XLSX.utils.aoa_to_sheet(sheet1Data);
-                const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
-                XLSX.utils.book_append_sheet(wb, ws1, 'Data Penduduk');
-                XLSX.utils.book_append_sheet(wb, ws2, 'Kode Data');
+            const outUint8 = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            workbookBase64 = uint8ArrayToBase64(new Uint8Array(outUint8));
+            workbookObj = XLSX.read(outUint8, { type: 'array', cellDates: false });
+            originalFileName = 'Template_Kependudukan_Demo.xlsx';
+            selectedSheetName = workbookObj.SheetNames[0];
+            columnHints = {};
 
-                const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-                workbookBase64 = arrayBufferToBase64(new Uint8Array(wbOut));
-                workbookObj = XLSX.read(new Uint8Array(wbOut), { type: 'array', cellStyles: true });
-                originalFileName = 'Contoh_Template_Penduduk.xlsx';
-                selectedSheetName = workbookObj.SheetNames[0];
-                columnHints = {};
+            updateSheetRoleBadges();
+            autoDetectHeaderRow();
+            autoExtractWorkbookReferences(false);
+            saveTemplateToLocalStorage();
 
-                updateSheetRoleBadges();
-                autoDetectHeaderRow();
-                autoExtractWorkbookReferences(false);
-                saveTemplateToLocalStorage();
+            document.getElementById('excelFileNameDisplay').textContent = `File Aktif: ${originalFileName}`;
+            document.getElementById('templateConfigPanel').classList.remove('hidden');
+            document.getElementById('clearTemplateBtn').classList.remove('hidden');
+            document.getElementById('infoBanner').classList.add('hidden');
+            showToast('Contoh template kependudukan berhasil dimuat!', 'success');
+        }
 
-                document.getElementById('excelFileNameDisplay').textContent = `File Aktif: ${originalFileName}`;
-                document.getElementById('templateConfigPanel').classList.remove('hidden');
-                document.getElementById('clearTemplateBtn').classList.remove('hidden');
-                document.getElementById('infoBanner').classList.add('hidden');
-                showToast('Contoh template berhasil dimuat!', 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('Gagal memuat contoh template.', 'error');
+        function handleHeaderRowChange() {
+            headerRowIndex = parseInt(document.getElementById('headerRowSelector').value, 10) || 0;
+            parseColumnsFromSelectedHeader();
+            autoExtractWorkbookReferences(false);
+            saveTemplateToLocalStorage();
+        }
+
+        function toggleUpsertKeyBox() {
+            const mode = document.querySelector('input[name="exportMode"]:checked')?.value || 'append';
+            const box = document.getElementById('upsertKeyContainer');
+            if (mode === 'upsert') {
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
             }
         }
 
         /**
-         * Membaca isi worksheet secara aman tanpa mengubah header berformat tanggal menjadi "Invalid Date"
-         * dan menjaga format tampilan tanggal (seperti "17/09/1993") tetap terbaca rapi.
-         */
-        function getCleanSheetAoA(ws) {
-            if (!ws || !ws['!ref']) return [];
-            const range = XLSX.utils.decode_range(ws['!ref']);
-            const aoa = [];
-
-            for (let R = range.s.r; R <= range.e.r; R++) {
-                const rowArr = [];
-                for (let C = range.s.c; C <= range.e.c; C++) {
-                    const addr = XLSX.utils.encode_cell({ r: R, c: C });
-                    const cell = ws[addr];
-                    if (!cell) {
-                        rowArr.push('');
-                        continue;
-                    }
-
-                    // Tangani sel bertipe Date atau nilai JS Date agar tidak menjadi "Invalid Date" atau string GMT panjang
-                    if (cell.t === 'd' || cell.v instanceof Date) {
-                        const d = cell.v instanceof Date ? cell.v : new Date(cell.v);
-                        if (!isNaN(d.getTime())) {
-                            const dd = String(d.getDate()).padStart(2, '0');
-                            const mm = String(d.getMonth() + 1).padStart(2, '0');
-                            const yyyy = d.getFullYear();
-                            rowArr.push(`${dd}/${mm}/${yyyy}`);
-                        } else {
-                            // Jika Excel memberi format tanggal pada teks header (misal "tanggallahir"), pakai teks aslinya
-                            const fallbackText = String(cell.w || '').trim();
-                            rowArr.push(fallbackText && fallbackText !== 'Invalid Date' ? fallbackText : '');
-                        }
-                        continue;
-                    }
-
-                    // Jika sel berupa angka serial tanggal Excel dengan number format tanggal (misal 34229 -> "17/09/1993")
-                    if (cell.t === 'n' && cell.z && /[ymd]/i.test(String(cell.z)) && cell.w) {
-                        rowArr.push(String(cell.w).trim());
-                        continue;
-                    }
-
-                    // Jika sel error (#NUM! / #VALUE!) pada header kolom J yang terlanjur rusak, pulihkan nama kolomnya
-                    if (cell.t === 'e') {
-                        rowArr.push(R === 0 && C === 9 ? 'tanggallahir' : '');
-                        continue;
-                    }
-
-                    const rawVal = cell.v !== undefined && cell.v !== null ? String(cell.v).trim() : '';
-                    if (rawVal === 'Invalid Date') {
-                        const wText = String(cell.w || '').trim();
-                        rowArr.push(wText && wText !== 'Invalid Date' ? wText : (R === 0 && C === 9 ? 'tanggallahir' : ''));
-                    } else {
-                        rowArr.push(rawVal);
-                    }
-                }
-                aoa.push(rowArr);
-            }
-            return aoa;
-        }
-
-        /**
-         * Memeriksa apakah nama kolom merupakan kolom tanggal (tanggallahir, tanggalperkawinan, dll.)
-         */
-        function isDateColumnName(colName) {
-            const lower = String(colName || '').trim().toLowerCase();
-            return lower.includes('tanggal') || lower.includes('tgl') || lower.includes('date');
-        }
-
-        /**
-         * Menormalkan berbagai format tanggal (JS Date string "Mon Dec 31 1990...", ISO "1990-12-31", "31-12-1990")
-         * menjadi format seragam DD/MM/YYYY (seperti "17/09/1993" pada contoh template) atau YYYY-MM-DD jika dicontohkan.
-         */
-        function normalizeDateString(rawVal, preferredSample = '') {
-            const str = String(rawVal ?? '').trim();
-            if (!str || str === 'Invalid Date') return '';
-
-            const useIso = /^\d{4}-\d{2}-\d{2}$/.test(String(preferredSample).trim());
-            const formatParts = (day, month, year) => {
-                const dd = String(day).padStart(2, '0');
-                const mm = String(month).padStart(2, '0');
-                const yyyy = String(year).padStart(4, '0');
-                return useIso ? `${yyyy}-${mm}-${dd}` : `${dd}/${mm}/${yyyy}`;
-            };
-
-            // 1. Format ISO: YYYY-MM-DD (misal "1990-12-31")
-            const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
-            if (isoMatch) {
-                return formatParts(isoMatch[3], isoMatch[2], isoMatch[1]);
-            }
-
-            // 2. Format Indonesia / Umum: DD-MM-YYYY atau DD/MM/YYYY atau DD.MM.YYYY
-            const dmyMatch = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
-            if (dmyMatch) {
-                return formatParts(dmyMatch[1], dmyMatch[2], dmyMatch[3]);
-            }
-
-            // 3. String hasil Date.toString() browser: "Mon Dec 31 1990 00:00:00 GMT+0800..."
-            if (/[A-Za-z]{3}\s+[A-Za-z]{3}\s+\d{1,2}\s+\d{4}/.test(str) || str.includes('GMT')) {
-                const parsed = new Date(str);
-                if (!isNaN(parsed.getTime())) {
-                    return formatParts(parsed.getDate(), parsed.getMonth() + 1, parsed.getFullYear());
-                }
-            }
-
-            return str;
-        }
-
-        /**
-         * Membaca otomatis kamus kode dari Sheet 2+ (pasangan [nama_kolom | id], seperti [sex | id], [agama_id | id], dll.)
-         * serta contoh format data pada baris di bawah header Sheet 1.
+         * Membaca kamus kode dari Sheet 2 (Kode Data) dan contoh nilai format dari Sheet 1.
          */
         function autoExtractWorkbookReferences(showNotification = false) {
             if (!workbookObj) return;
 
             columnCodeMaps = {};
-            const refSnippets = [];
 
-            // Baca semua sheet selain Sheet 1 sebagai sheet petunjuk/kamus kode
+            // Baca Sheet 2 (dan sheet referensi lainnya) sebagai kamus kode pasangan kolom: [nama_kolom, "id"]
             workbookObj.SheetNames.slice(1).forEach(sName => {
                 const ws = workbookObj.Sheets[sName];
-                const rows = getCleanSheetAoA(ws);
+                if (!ws) return;
+                const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+                if (rows.length < 2) return;
 
-                let bestRow = 0;
-                let maxCols = 0;
-                for (let r = 0; r < Math.min(rows.length, 15); r++) {
-                    const count = (rows[r] || []).filter(c => String(c).trim() !== '').length;
-                    if (count > maxCols) {
-                        maxCols = count;
-                        bestRow = r;
+                let codeHeaderRow = 0;
+                for (let r = 0; r < Math.min(rows.length, 5); r++) {
+                    const rowLower = (rows[r] || []).map(c => String(c).trim().toLowerCase());
+                    if (rowLower.includes('id')) {
+                        codeHeaderRow = r;
+                        break;
                     }
                 }
 
-                const rawHdr = rows[bestRow] || [];
-                let lastIdx = rawHdr.length - 1;
-                while (lastIdx >= 0 && String(rawHdr[lastIdx]).trim() === '') lastIdx--;
-                const hdrs = [];
-                for (let c = 0; c <= lastIdx; c++) {
-                    hdrs.push(String(rawHdr[c]).trim() || `Kolom_${c + 1}`);
-                }
-
-                // Urai pasangan kolom kamus kode di sheet referensi (misal: col c = "sex", col c+1 = "id")
-                for (let c = 0; c < hdrs.length - 1; c++) {
-                    const colTitle = hdrs[c].trim();
-                    const nextTitle = hdrs[c + 1].trim().toLowerCase();
-                    if (colTitle && !colTitle.startsWith('Kolom_') && (nextTitle === 'id' || nextTitle === 'kode')) {
-                        const keyLower = colTitle.toLowerCase();
+                const hdrRow = rows[codeHeaderRow] || [];
+                for (let c = 0; c < hdrRow.length - 1; c++) {
+                    const fieldNameRaw = String(hdrRow[c] || '').trim();
+                    const nextHeaderRaw = String(hdrRow[c + 1] || '').trim().toLowerCase();
+                    if (fieldNameRaw && nextHeaderRaw === 'id') {
+                        const keyLower = fieldNameRaw.toLowerCase();
                         const idToLabel = {};
                         const labelToId = {};
 
-                        for (let r = bestRow + 1; r < rows.length; r++) {
-                            const labelRaw = String((rows[r] || [])[c] ?? '').trim();
-                            const codeRaw = String((rows[r] || [])[c + 1] ?? '').trim();
-                            if (labelRaw !== '' && codeRaw !== '') {
-                                idToLabel[codeRaw] = labelRaw;
-                                labelToId[labelRaw.toLowerCase()] = codeRaw;
-                                const normalized = labelRaw.toLowerCase().replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim();
-                                labelToId[normalized] = codeRaw;
+                        for (let r = codeHeaderRow + 1; r < rows.length; r++) {
+                            const labelText = String((rows[r] || [])[c] ?? '').trim();
+                            const codeId = String((rows[r] || [])[c + 1] ?? '').trim();
+                            if (labelText !== '' && codeId !== '') {
+                                idToLabel[codeId] = labelText;
+                                const normLabel = labelText.toLowerCase().replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim();
+                                labelToId[normLabel] = codeId;
                             }
                         }
 
                         if (Object.keys(idToLabel).length > 0) {
                             columnCodeMaps[keyLower] = {
-                                rawName: colTitle,
+                                rawName: fieldNameRaw,
                                 idToLabel,
                                 labelToId
                             };
                         }
                     }
                 }
-
-                if (rows.length > 0) {
-                    const nonEmptyLines = [];
-                    for (let r = 0; r < Math.min(rows.length, 150); r++) {
-                        const cells = (rows[r] || [])
-                            .map((val, idx) => {
-                                const v = String(val).trim();
-                                return v !== '' ? `[${XLSX.utils.encode_col(idx)}] ${v}` : '';
-                            })
-                            .filter(Boolean);
-                        if (cells.length > 0) {
-                            nonEmptyLines.push(`Baris ${r + 1}: ${cells.join(' | ')}`);
-                        }
-                    }
-                    if (nonEmptyLines.length > 0) {
-                        refSnippets.push(`=== KAMUS KODE DARI SHEET "${sName}" ===\n${nonEmptyLines.join('\n')}`);
-                    }
-                }
             });
 
-            // Alias singkatan umum agar konversi kode selalu akurat
-            if (columnCodeMaps['sex']) {
-                Object.assign(columnCodeMaps['sex'].labelToId, {
-                    'l': '1', 'lk': '1', 'laki': '1', 'laki-laki': '1', 'laki laki': '1', 'pria': '1',
-                    'p': '2', 'pr': '2', 'perempuan': '2', 'wanita': '2'
-                });
-            }
-            if (columnCodeMaps['warganegara_id']) {
-                Object.assign(columnCodeMaps['warganegara_id'].labelToId, {
-                    'wni': '1', 'indonesia': '1', 'wna': '2', 'asing': '2'
-                });
-            }
-
-            workbookReferenceContext = refSnippets.join('\n\n');
-
-            // Isi petunjuk otomatis per kolom pada Sheet 1 berdasarkan kamus kode & contoh baris
+            // Ambil contoh nilai bawaan dari Sheet 1 (hingga 5 baris data pertama)
             const targetSheet = workbookObj.Sheets[selectedSheetName];
-            const targetRows = targetSheet ? getCleanSheetAoA(targetSheet) : [];
+            const targetRows = XLSX.utils.sheet_to_json(targetSheet, { header: 1, defval: '', raw: false });
             sampleColumnValues = {};
 
             detectedHeaders.forEach((hdrName, colIdx) => {
                 const keyLower = hdrName.trim().toLowerCase();
                 const codeMap = columnCodeMaps[keyLower];
 
-                if (codeMap) {
+                if (keyLower === 'agama_id') {
+                    const relList = getAvailableReligionNames().join(', ');
+                    if (!columnHints[colIdx] || columnHints[colIdx].startsWith('Contoh format:') || columnHints[colIdx].startsWith('Kode:') || columnHints[colIdx].startsWith('Nama agama:')) {
+                        columnHints[colIdx] = `Nama agama: ${relList}`;
+                    }
+                } else if (codeMap) {
                     const allPairsPreview = Object.entries(codeMap.idToLabel)
                         .map(([id, lbl]) => `${id}=${lbl}`)
                         .join(', ');
@@ -951,9 +1043,14 @@
 
                 const samples = [];
                 for (let r = headerRowIndex + 1; r < Math.min(targetRows.length, headerRowIndex + 6); r++) {
-                    const val = String((targetRows[r] || [])[colIdx] ?? '').trim();
-                    if (val !== '' && !samples.includes(val)) {
-                        samples.push(val);
+                    let val = String((targetRows[r] || [])[colIdx] ?? '').trim();
+                    if (val !== '') {
+                        if (isDateColumnName(hdrName)) {
+                            val = normalizeDateString(val, '/');
+                        }
+                        if (!samples.includes(val)) {
+                            samples.push(val);
+                        }
                     }
                 }
                 if (samples.length > 0) {
@@ -967,113 +1064,102 @@
             const codeCategoryCount = Object.keys(columnCodeMaps).length;
             const summaryEl = document.getElementById('referenceSummaryText');
             if (summaryEl) {
-                if (codeCategoryCount > 0) {
-                    summaryEl.textContent = `Otomatis membaca ${codeCategoryCount} kamus kategori kode (${Object.keys(columnCodeMaps).slice(0, 5).join(', ')}, dll.) dari Sheet 2.`;
-                } else {
-                    summaryEl.textContent = `Data hasil scan otomatis dimasukkan ke Sheet 1 ("${selectedSheetName}").`;
-                }
+                summaryEl.textContent = `Pengisian dikunci ke Sheet 1 ("${selectedSheetName}"). Terdeteksi ${codeCategoryCount} kamus kode dari Sheet 2 yang otomatis mencocokkan nilai (kolom agama_id memakai nama agama langsung).`;
             }
 
             renderDetectedColumnsUI();
+            renderResultTable();
             if (showNotification) {
-                showToast(`Kamus kode (${codeCategoryCount} kategori) dari Sheet 2 berhasil disegarkan!`, 'success');
+                showToast(`Kamus kode dari Sheet 2 (${codeCategoryCount} kategori) berhasil disegarkan!`, 'success');
             }
         }
 
-        /**
-         * Mendeteksi otomatis baris ke berapa yang merupakan header tabel pada Sheet 1
-         */
         function autoDetectHeaderRow() {
             const sheet = workbookObj.Sheets[selectedSheetName];
-            const rows = getCleanSheetAoA(sheet);
+            if (!sheet) return;
 
-            const headerRowSel = document.getElementById('headerRowSelector');
-            headerRowSel.innerHTML = '';
+            const rowsAoA = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false });
+            const headerRowSelector = document.getElementById('headerRowSelector');
+            headerRowSelector.innerHTML = '';
 
             let bestRowIdx = 0;
-            let maxNonEmptyCols = 0;
-            const maxInspect = Math.min(rows.length, 15);
+            let maxNonEmptyCells = 0;
+            const scanLimit = Math.min(rowsAoA.length, 15);
 
-            for (let i = 0; i < maxInspect; i++) {
-                const row = rows[i] || [];
-                const nonEmptyCount = row.filter(cell => String(cell).trim() !== '').length;
-                if (nonEmptyCount > maxNonEmptyCols) {
-                    maxNonEmptyCols = nonEmptyCount;
-                    bestRowIdx = i;
+            for (let r = 0; r < scanLimit; r++) {
+                const rowCells = rowsAoA[r] || [];
+                const nonEmpty = rowCells.filter(cell => String(cell).trim() !== '').length;
+                if (nonEmpty > maxNonEmptyCells) {
+                    maxNonEmptyCells = nonEmpty;
+                    bestRowIdx = r;
                 }
 
-                const previewText = row.filter(c => String(c).trim() !== '').slice(0, 3).join(', ');
+                const previewText = rowCells.filter(c => String(c).trim() !== '').slice(0, 3).join(', ');
                 const opt = document.createElement('option');
-                opt.value = i;
-                opt.textContent = `Baris ${i + 1}${previewText ? ` (${previewText}...)` : ' (Kosong)'}`;
-                headerRowSel.appendChild(opt);
+                opt.value = r;
+                opt.textContent = `Baris ${r + 1} ${previewText ? `(${previewText}...)` : '(Kosong)'}`;
+                headerRowSelector.appendChild(opt);
             }
 
-            if (headerRowSel.options.length === 0) {
+            if (scanLimit === 0) {
                 const opt = document.createElement('option');
                 opt.value = 0;
                 opt.textContent = 'Baris 1';
-                headerRowSel.appendChild(opt);
+                headerRowSelector.appendChild(opt);
             }
 
             headerRowIndex = bestRowIdx;
-            headerRowSel.value = bestRowIdx;
+            headerRowSelector.value = bestRowIdx;
             parseColumnsFromSelectedHeader();
         }
 
-        function handleHeaderRowChange() {
-            headerRowIndex = parseInt(document.getElementById('headerRowSelector').value, 10) || 0;
-            parseColumnsFromSelectedHeader();
-            autoExtractWorkbookReferences(false);
-            saveTemplateToLocalStorage();
-        }
-
-        /**
-         * Mengekstrak nama-nama kolom dari baris header terpilih dan merender daftar kolom + tabel pratinjau
-         */
         function parseColumnsFromSelectedHeader() {
             const sheet = workbookObj.Sheets[selectedSheetName];
-            const rows = getCleanSheetAoA(sheet);
-            const rawHeaderRow = rows[headerRowIndex] || [];
+            const rowsAoA = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false });
+            const rawHeaderRow = rowsAoA[headerRowIndex] || [];
 
-            let lastNonEmpty = rawHeaderRow.length - 1;
-            while (lastNonEmpty >= 0 && String(rawHeaderRow[lastNonEmpty]).trim() === '') {
-                lastNonEmpty--;
+            let lastValidCol = rawHeaderRow.length - 1;
+            while (lastValidCol >= 0 && String(rawHeaderRow[lastValidCol]).trim() === '') {
+                lastValidCol--;
             }
 
             detectedHeaders = [];
-            for (let i = 0; i <= lastNonEmpty; i++) {
-                let colName = String(rawHeaderRow[i]).trim();
-                if (!colName || colName === 'Invalid Date' || colName === '#NUM!') {
-                    colName = i === 9 ? 'tanggallahir' : `Kolom_${i + 1}`;
+            for (let c = 0; c <= lastValidCol; c++) {
+                const cellAddr = XLSX.utils.encode_cell({ r: headerRowIndex, c: c });
+                const cellObj = sheet[cellAddr];
+                let colTitle = '';
+                if (cellObj && cellObj.t === 's' && cellObj.v !== undefined) {
+                    colTitle = String(cellObj.v).trim();
+                } else {
+                    colTitle = String(rawHeaderRow[c] || '').trim();
                 }
-                detectedHeaders.push(colName);
+                if (!colTitle || colTitle === 'Invalid Date' || colTitle === '#NUM!') {
+                    colTitle = (c === 9) ? 'tanggallahir' : `Kolom_${c + 1}`;
+                }
+                detectedHeaders.push(colTitle);
             }
 
             let existingCount = 0;
-            for (let r = headerRowIndex + 1; r < rows.length; r++) {
-                const row = rows[r] || [];
-                if (row.some(cell => String(cell).trim() !== '')) {
-                    existingCount++;
-                }
+            for (let r = headerRowIndex + 1; r < rowsAoA.length; r++) {
+                const hasData = (rowsAoA[r] || []).some(val => String(val).trim() !== '');
+                if (hasData) existingCount++;
             }
             existingDataRowCount = existingCount;
-            document.getElementById('existingRowsBadge').textContent = `Data bawaan di sheet "${selectedSheetName}": ${existingCount} baris`;
+            document.getElementById('existingRowsBadge').textContent = `Data bawaan di Sheet 1: ${existingCount} baris`;
 
+            // Isi opsi kolom kunci untuk mode Upsert
             const upsertSel = document.getElementById('upsertKeyColumnSelect');
             if (upsertSel) {
                 upsertSel.innerHTML = '';
                 let preferredIdx = 0;
-                let foundPreferred = false;
                 detectedHeaders.forEach((h, idx) => {
                     const opt = document.createElement('option');
                     opt.value = idx;
                     opt.textContent = `${XLSX.utils.encode_col(idx)} - ${h}`;
                     upsertSel.appendChild(opt);
                     const lower = h.toLowerCase();
-                    if (!foundPreferred && (lower.includes('nik') || lower === 'id' || lower.includes('nomor') || lower.includes('kode'))) {
+                    if ((lower.includes('nik') || lower === 'id' || lower.includes('nomor') || lower.includes('kode')) && preferredIdx === 0) {
                         preferredIdx = idx;
-                        foundPreferred = true;
                     }
                 });
                 upsertSel.value = preferredIdx;
@@ -1124,35 +1210,29 @@
                 container.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">Tidak ada kolom yang cocok dengan pencarian "${escapeHtml(searchQuery)}".</p>`;
             }
 
-            document.getElementById('templateStatusText').textContent = `Siap: Sheet "${selectedSheetName}" (${detectedHeaders.length} kolom)`;
+            document.getElementById('templateStatusText').textContent = `Siap: Sheet 1 "${selectedSheetName}" (${detectedHeaders.length} kolom)`;
         }
 
-        function updateColumnHint(colIdx, value) {
-            columnHints[colIdx] = value.trim();
+        function updateColumnHint(colIndex, value) {
+            columnHints[colIndex] = value.trim();
             saveTemplateToLocalStorage();
         }
 
-        function resetTemplate() {
-            openConfirmDialog(
-                'Hapus Template Tersimpan?',
-                'Konfigurasi template Excel yang sedang aktif akan dihapus dari halaman ini.',
-                () => {
-                    workbookBase64 = null;
-                    workbookObj = null;
-                    detectedHeaders = [];
-                    columnHints = {};
-                    sampleColumnValues = {};
-                    workbookReferenceContext = '';
-                    columnCodeMaps = {};
-                    localStorage.removeItem(STORAGE_KEY_TEMPLATE);
-                    document.getElementById('excelFileNameDisplay').textContent = 'Klik atau seret file Excel Anda ke sini';
-                    document.getElementById('templateConfigPanel').classList.add('hidden');
-                    document.getElementById('clearTemplateBtn').classList.add('hidden');
-                    document.getElementById('templateStatusText').textContent = 'Belum ada template dimuat';
-                    renderResultTable();
-                    showToast('Template berhasil dihapus.', 'info');
-                }
-            );
+        function clearSavedTemplate() {
+            workbookBase64 = null;
+            workbookObj = null;
+            detectedHeaders = [];
+            columnHints = {};
+            sampleColumnValues = {};
+            columnCodeMaps = {};
+            localStorage.removeItem(STORAGE_KEY_TEMPLATE);
+            document.getElementById('excelFileNameDisplay').textContent = 'Klik atau seret file Excel template (.xlsm / .xlsx)';
+            document.getElementById('templateConfigPanel').classList.add('hidden');
+            document.getElementById('clearTemplateBtn').classList.add('hidden');
+            document.getElementById('templateStatusText').textContent = 'Belum ada template dimuat';
+            document.getElementById('existingRowsBadge').textContent = 'Data bawaan di Sheet 1: 0 baris';
+            renderResultTable();
+            showToast('Template Excel dihapus dari penyimpanan lokal.', 'info');
         }
 
         // =========================================================================
@@ -1171,50 +1251,14 @@
             multiBtn.className = mode === 'multi' ? activeClass : inactiveClass;
         }
 
-        /**
-         * Mengompresi & mengubah ukuran gambar agar tajam terbaca OCR namun ringan dikirim ke API
-         */
-        function compressImageFile(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const maxDim = 1600;
-                        let width = img.width;
-                        let height = img.height;
-                        if (width > maxDim || height > maxDim) {
-                            if (width > height) {
-                                height = Math.round((height * maxDim) / width);
-                                width = maxDim;
-                            } else {
-                                width = Math.round((width * maxDim) / height);
-                                height = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.85));
-                    };
-                    img.onerror = reject;
-                    img.src = e.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function handleImageFiles(event) {
+        async function handlePhotoFilesSelected(event) {
             const files = Array.from(event.target.files || []);
             if (files.length === 0) return;
 
-            showToast(`Memproses ${files.length} foto dokumen...`, 'info');
             for (const file of files) {
+                if (!file.type.startsWith('image/')) continue;
                 try {
-                    const compressedDataUrl = await compressImageFile(file);
+                    const compressedDataUrl = await compressImageToDataUrl(file, 1600, 0.85);
                     photoQueue.push({
                         id: 'photo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
                         name: file.name || `Dokumen_${photoQueue.length + 1}.jpg`,
@@ -1223,9 +1267,10 @@
                         errorMsg: ''
                     });
                 } catch (err) {
-                    showToast(`Gagal memuat foto "${file.name}".`, 'error');
+                    console.error('Gagal memproses foto:', err);
                 }
             }
+
             event.target.value = '';
             renderPhotoQueue();
 
@@ -1235,31 +1280,65 @@
             }
         }
 
+        function compressImageToDataUrl(file, maxDimension = 1600, quality = 0.85) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width > height) {
+                                height = Math.round((height * maxDimension) / width);
+                                width = maxDimension;
+                            } else {
+                                width = Math.round((width * maxDimension) / height);
+                                height = maxDimension;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
         async function openWebcamModal() {
             const modal = document.getElementById('webcamModal');
             const video = document.getElementById('webcamVideo');
             try {
                 webcamStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+                    video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
                     audio: false
                 });
                 video.srcObject = webcamStream;
                 modal.classList.remove('hidden');
             } catch (err) {
                 console.error(err);
-                showToast('Kamera tidak dapat diakses. Gunakan tombol "Ambil Foto" atau "Pilih Foto".', 'error');
+                showToast('Kamera tidak dapat diakses. Pastikan izin kamera aktif atau gunakan tombol "Ambil Foto" / "Pilih Foto".', 'error');
             }
         }
 
         function closeWebcamModal() {
+            const modal = document.getElementById('webcamModal');
+            const video = document.getElementById('webcamVideo');
             if (webcamStream) {
                 webcamStream.getTracks().forEach(track => track.stop());
                 webcamStream = null;
             }
-            document.getElementById('webcamModal').classList.add('hidden');
+            video.srcObject = null;
+            modal.classList.add('hidden');
         }
 
-        function captureWebcamFrame() {
+        function captureWebcamPhoto() {
             const video = document.getElementById('webcamVideo');
             const canvas = document.getElementById('webcamCanvas');
             if (!video.videoWidth) return;
@@ -1270,7 +1349,7 @@
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
             const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-            const timestamp = new Date().toLocaleTimeString('id-ID').replace(/:/g, '-');
+            const timestamp = new Date().toTimeString().slice(0, 8).replace(/:/g, '');
             photoQueue.push({
                 id: 'cam_' + Date.now(),
                 name: `Kamera_${timestamp}.jpg`,
@@ -1278,6 +1357,7 @@
                 status: 'pending',
                 errorMsg: ''
             });
+
             renderPhotoQueue();
             closeWebcamModal();
             showToast('Foto berhasil dijepret dan masuk antrean!', 'success');
@@ -1333,9 +1413,17 @@
                     <img src="${item.dataUrl}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover cursor-zoom-in" onclick="openImagePreview('${item.dataUrl}', '${escapeHtml(item.name)}')">
                     ${item.status === 'scanning' ? '<div class="scan-beam"></div>' : ''}
                     <div class="absolute top-1.5 left-1.5">${badgeHtml}</div>
-                    <button type="button" onclick="removePhotoFromQueue(${idx})" title="Hapus foto" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white flex items-center justify-center text-xs opacity-90 sm:opacity-0 group-hover:opacity-100 transition">
-                        ✕
-                    </button>
+                    <div class="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-95 sm:opacity-0 group-hover:opacity-100 transition">
+                        <button type="button" onclick="rotatePhotoInQueue(${idx}, 90)" title="Putar foto 90° searah jarum jam" class="w-6 h-6 rounded-full bg-slate-900/80 hover:bg-emerald-600 text-white flex items-center justify-center text-xs">
+                            ↻
+                        </button>
+                        <button type="button" onclick="rescanSinglePhoto(${idx})" title="Scan ulang foto ini saja" class="w-6 h-6 rounded-full bg-slate-900/80 hover:bg-sky-600 text-white flex items-center justify-center text-xs">
+                            ⟳
+                        </button>
+                        <button type="button" onclick="removePhotoFromQueue(${idx})" title="Hapus foto" class="w-6 h-6 rounded-full bg-slate-900/80 hover:bg-rose-600 text-white flex items-center justify-center text-xs">
+                            ✕
+                        </button>
+                    </div>
                     <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent px-2 py-1">
                         <p class="text-[10px] text-white truncate">${escapeHtml(item.name)}</p>
                     </div>
@@ -1347,6 +1435,48 @@
         function removePhotoFromQueue(index) {
             photoQueue.splice(index, 1);
             renderPhotoQueue();
+        }
+
+        /**
+         * Memutar orientasi foto dalam antrean sebesar 90 derajat agar dokumen miring mudah dibaca
+         */
+        function rotatePhotoInQueue(index, degrees = 90) {
+            const item = photoQueue[index];
+            if (!item || !item.dataUrl) return;
+
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const rad = (degrees * Math.PI) / 180;
+                const sin = Math.abs(Math.sin(rad));
+                const cos = Math.abs(Math.cos(rad));
+                canvas.width = Math.round(img.width * cos + img.height * sin);
+                canvas.height = Math.round(img.width * sin + img.height * cos);
+
+                const ctx = canvas.getContext('2d');
+                ctx.translate(canvas.width / 2, canvas.height / 2);
+                ctx.rotate(rad);
+                ctx.drawImage(img, -img.width / 2, -img.height / 2);
+
+                item.dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+                item.status = 'pending';
+                item.errorMsg = '';
+                renderPhotoQueue();
+                showToast(`Foto "${item.name}" diputar ${degrees}°. Siap dipindai ulang.`, 'info');
+            };
+            img.src = item.dataUrl;
+        }
+
+        /**
+         * Memindai ulang satu foto tertentu di antrean
+         */
+        function rescanSinglePhoto(index) {
+            const item = photoQueue[index];
+            if (!item) return;
+            item.status = 'pending';
+            item.errorMsg = '';
+            renderPhotoQueue();
+            processPhotoQueue();
         }
 
         function clearPhotoQueue() {
@@ -1372,14 +1502,18 @@
 
             const entries = Object.entries(columnCodeMaps);
             if (entries.length === 0) {
-                body.innerHTML = `<p class="col-span-full text-slate-500 text-center py-6">Belum ada kamus kode yang terdeteksi. Pastikan file Excel memiliki Sheet 2 berisi pasangan kolom kode (misal: sex | id, agama_id | id, pendidikan_kk_id | id).</p>`;
+                body.innerHTML = `<p class="col-span-full text-slate-500 text-center py-6">Belum ada kamus kode yang terdeteksi. Pastikan file Excel memiliki Sheet 2 berisi pasangan kolom kode (misal: sex | id, pendidikan_kk_id | id).</p>`;
             } else {
                 body.innerHTML = entries.map(([keyLower, info]) => {
+                    const isReligion = keyLower === 'agama_id';
                     const itemsHtml = Object.entries(info.idToLabel)
-                        .map(([id, lbl]) => `<div class="flex items-start gap-2 py-1 border-b border-slate-100 last:border-0"><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono-code font-bold shrink-0">${escapeHtml(id)}</span><span class="text-slate-700">${escapeHtml(lbl)}</span></div>`)
+                        .map(([id, lbl]) => {
+                            const badgeText = isReligion ? 'Teks' : id;
+                            return `<div class="flex items-start gap-2 py-1 border-b border-slate-100 last:border-0"><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono-code font-bold shrink-0">${escapeHtml(badgeText)}</span><span class="text-slate-700">${escapeHtml(lbl)}</span></div>`;
+                        })
                         .join('');
                     return `<div class="border border-slate-200 rounded-xl p-3 bg-slate-50/60 space-y-2">
-                        <div class="font-bold text-slate-900 border-b border-slate-200 pb-1.5">${escapeHtml(info.rawName)}</div>
+                        <div class="font-bold text-slate-900 border-b border-slate-200 pb-1.5">${escapeHtml(info.rawName)}${isReligion ? ' <span class="text-[10px] font-normal text-emerald-700">(Output Nama Agama)</span>' : ''}</div>
                         <div class="max-h-48 overflow-y-auto pr-1">${itemsHtml}</div>
                     </div>`;
                 }).join('');
@@ -1391,8 +1525,79 @@
             document.getElementById('codeDictionaryModal')?.classList.add('hidden');
         }
 
+        // =========================================================================
+        // PEMROSESAN AI VISION (GEMINI 3 FLASH) DENGAN EXPONENTIAL BACKOFF
+        // =========================================================================
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        const errText = await response.text();
+                        throw new Error(`HTTP ${response.status}: ${errText}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function processPhotoQueue() {
+            if (detectedHeaders.length === 0) {
+                showToast('Unggah atau pilih template Excel terlebih dahulu pada Langkah 1!', 'warning');
+                return;
+            }
+
+            const pendingPhotos = photoQueue.filter(p => p.status === 'pending' || p.status === 'error');
+            if (pendingPhotos.length === 0) {
+                showToast('Tidak ada foto baru yang perlu dipindai. Tambahkan foto terlebih dahulu.', 'info');
+                return;
+            }
+
+            const scanBtn = document.getElementById('startScanBtn');
+            const progressInfo = document.getElementById('scanProgressInfo');
+            scanBtn.disabled = true;
+
+            let successCount = 0;
+            for (let i = 0; i < pendingPhotos.length; i++) {
+                const photo = pendingPhotos[i];
+                photo.status = 'scanning';
+                photo.errorMsg = '';
+                renderPhotoQueue();
+                progressInfo.textContent = `Memindai dokumen ${i + 1} dari ${pendingPhotos.length} (${photo.name})...`;
+
+                try {
+                    const rawNewRows = await extractDataFromPhotoWithGemini(photo);
+                    const newRows = validateKkFamilyBatch(rawNewRows, detectedHeaders);
+                    extractedRows.push(...newRows);
+                    photo.status = 'done';
+                    successCount++;
+                    saveRowsToLocalStorage();
+                    renderResultTable();
+                } catch (err) {
+                    console.error('Error scanning photo:', err);
+                    photo.status = 'error';
+                    photo.errorMsg = err.message || 'Gagal memindai';
+                    if (err.message && (err.message.includes('400') || err.message.includes('403') || err.message.includes('API key'))) {
+                        showToast('API Key belum diisi atau tidak valid. Klik "Pengaturan API" di pojok kanan atas.', 'error');
+                    }
+                }
+                renderPhotoQueue();
+            }
+
+            scanBtn.disabled = false;
+            progressInfo.textContent = `Selesai: ${successCount} dari ${pendingPhotos.length} dokumen berhasil dipindai ke Sheet 1.`;
+            if (successCount > 0) {
+                showToast(`Berhasil mengekstrak data dari ${successCount} dokumen ke Sheet 1!`, 'success');
+            }
+        }
+
         /**
-         * Memindai satu foto dokumen menggunakan Gemini 3 Flash dan memetakan hasilnya ke kolom Sheet 1 sesuai kamus kode Sheet 2
+         * Memindai satu foto dokumen menggunakan Gemini 3 Flash dan memetakan hasilnya ke kolom Sheet 1
          */
         async function extractDataFromPhotoWithGemini(photoItem) {
             const savedCustomKey = localStorage.getItem(STORAGE_KEY_API) || '';
@@ -1401,19 +1606,25 @@
 
             const base64Data = photoItem.dataUrl.split(',')[1];
             const extraContext = document.getElementById('customAiPrompt').value.trim();
+            const activeRegion = getActiveRegionValues();
             const nextAutoNumber = existingDataRowCount + extractedRows.length + 1;
 
             let modeInstruction = '';
             if (extractionMode === 'auto') {
-                modeInstruction = 'Deteksi otomatis struktur dokumen: Jika dokumen berisi daftar/banyak individu/item (seperti Kartu Keluarga / KK dengan beberapa anggota keluarga atau tabel banyak baris), ekstrak SETIAP individu/item menjadi baris terpisah, sambil menyalin data induk yang berlaku bersama (seperti alamat, dusun, rw, rt, nomor_kk, tanggal dokumen) ke setiap baris tersebut. Jika dokumen hanya berisi 1 entitas tunggal (seperti 1 KTP atau 1 nota), kembalikan 1 baris.';
+                modeInstruction = 'Deteksi otomatis struktur dokumen: Jika dokumen berisi daftar/banyak individu/item (seperti Kartu Keluarga / KK dengan beberapa anggota keluarga atau tabel banyak baris), ekstrak SETIAP individu/item menjadi baris terpisah, sambil menyalin data wilayah/induk yang berlaku bersama (seperti alamat, dusun, rw, rt, nomor_kk) ke setiap baris tersebut. Jika dokumen hanya berisi 1 entitas tunggal (seperti 1 KTP atau 1 nota), kembalikan 1 baris.';
             } else if (extractionMode === 'single') {
                 modeInstruction = 'Dokumen ini mewakili SATU entri/record utama. Kembalikan array berisi tepat 1 objek baris data yang paling lengkap.';
             } else {
                 modeInstruction = 'Dokumen ini berisi BANYAK item/baris tabel. Ekstrak setiap baris item yang relevan menjadi objek terpisah di dalam array, dengan tetap mengisi informasi header bersama ke setiap baris.';
             }
 
-            const rowProperties = {};
-            const propertyOrdering = [];
+            const rowProperties = {
+                kk_row_number: {
+                    type: "STRING",
+                    description: "Nomor urut baris (1, 2, 3, dst.) pada tabel dokumen untuk mencocokkan baris Tabel Atas dengan nomor urut yang sama persis pada Tabel Bawah."
+                }
+            };
+            const propertyOrdering = ["kk_row_number"];
             const columnInstructions = [];
 
             detectedHeaders.forEach((headerName, idx) => {
@@ -1421,7 +1632,10 @@
                 const keyLower = headerName.trim().toLowerCase();
                 const codeMap = columnCodeMaps[keyLower];
                 let codeDetail = '';
-                if (codeMap) {
+                if (keyLower === 'agama_id') {
+                    const religionList = getAvailableReligionNames().join(', ');
+                    codeDetail = ` | WAJIB ISI NAMA AGAMANYA LANGSUNG (BUKAN ANGKA ID): [${religionList}]`;
+                } else if (codeMap) {
                     const allPairs = Object.entries(codeMap.idToLabel)
                         .map(([id, lbl]) => `${id}=${lbl}`)
                         .join(', ');
@@ -1444,10 +1658,19 @@ ${columnInstructions.join('\n')}
 
 Aturan Wajib Ekstraksi & Pemetaan:
 1. ${modeInstruction}
-2. WAJIB GUNAKAN ANGKA KODE ID DARI SHEET 2: Untuk setiap kolom yang memiliki daftar "WAJIB ISI ANGKA KODE ID DARI KAMUS SHEET 2" di atas (seperti sex, agama_id, pendidikan_kk_id, pendidikan_sedang_id, pekerjaan_id, status_kawin, kk_level, warganegara_id, gol_darah_id, cacat_id, cara_kb_id, hamil, ktp_el, status_rekam, status_dasar, id_asuransi), JANGAN tulis teks keterangannya—tuliskan ANGKA KODE ID-nya saja!
-3. PEMETAAN KHUSUS KOLOM PENDIDIKAN PADA KARTU KELUARGA (KK) — SANGAT PENTING:
-   - Pada tabel atas Kartu Keluarga (KK), urutan kolom standar adalah: [No | Nama Lengkap | NIK | Jenis Kelamin | Tempat Lahir | Tanggal Lahir | Agama | Pendidikan | Jenis Pekerjaan | Golongan Darah].
-   - Kolom "Pendidikan" pada KK (kolom ke-8 tabel atas) WAJIB dimasukkan ke **"pendidikan_kk_id"** (BUKAN pendidikan_sedang_id!).
+2. ORIENTASI FOTO DOKUMEN: Foto bisa saja miring/vertikal (diputar 90° atau 270° karena difoto dalam posisi HP tegak). Putar sudut pandang pembacaan Anda secara mental hingga teks dokumen tegak lurus terbaca jelas sebelum mengekstrak setiap sel!
+3. PENCOCOKAN DUA TABEL PADA KARTU KELUARGA (KK) BERDASARKAN NOMOR URUT BARIS (KRUSIAL — JANGAN SAMPAI TERTUKAR!):
+   - Lembar Kartu Keluarga (KK) terdiri dari DUA tabel terpisah (Tabel Atas dan Tabel Bawah) yang masing-masing memiliki kolom nomor urut **No. 1 s.d. 10** di sisi paling kiri:
+     * **Tabel Atas (No. 1..10)**: berisi kolom (1) Nama Lengkap, (2) NIK, (3) Jenis Kelamin, (4) Tempat Lahir, (5) Tanggal Lahir, (6) Agama, (7) Pendidikan, (8) Jenis Pekerjaan.
+     * **Tabel Bawah (No. 1..10)**: berisi kolom (9) Status Perkawinan, (10) Status Hubungan Dalam Keluarga (SHDK), (11) Kewarganegaraan, (12) No. Paspor, (13) No. KITAP, **(14) Nama Orang Tua: Ayah**, dan **(15) Nama Orang Tua: Ibu**.
+   - **WAJIB PASANGKAN BERDASARKAN NOMOR URUT YANG SAMA PERSIS**:
+     * Anggota pada **Baris No. 1 Tabel Atas** (biasanya Kepala Keluarga) WAJIB mengambil Status Perkawinan, SHDK, Kewarganegaraan, **nama_ayah (kolom 14)**, dan **nama_ibu (kolom 15)** dari **Baris No. 1 Tabel Bawah** (yaitu nama orang tua kandung Kepala Keluarga tersebut, BUKAN namanya sendiri!).
+     * Anggota pada **Baris No. 2 Tabel Atas** (biasanya Istri) WAJIB mengambil **nama_ayah** dan **nama_ibu** dari **Baris No. 2 Tabel Bawah** (orang tua kandung Istri tersebut).
+     * Anggota pada **Baris No. 3, 4, 5... Tabel Atas** (Anak/Famili) WAJIB mengambil **nama_ayah** dan **nama_ibu** dari **Baris No. 3, 4, 5... Tabel Bawah** yang nomor urutnya sama persis!
+     * **VERIFIKASI LOGIKA**: Nama ayah ("nama_ayah") dan nama ibu ("nama_ibu") seseorang TIDAK MUNGKIN sama dengan namanya sendiri ("nama")! Pastikan Anda membaca setiap baris dari kiri ke kanan di Tabel Bawah sesuai nomor urut 1, 2, 3, 4, 5 secara teliti.
+4. WAJIB GUNAKAN ANGKA KODE ID DARI SHEET 2 (KECUALI KOLOM "agama_id"): Untuk setiap kolom berkode ID (seperti sex, pendidikan_kk_id, pendidikan_sedang_id, pekerjaan_id, status_kawin, kk_level, warganegara_id, gol_darah_id, cacat_id, cara_kb_id, hamil, ktp_el, status_rekam, status_dasar, id_asuransi), tuliskan ANGKA KODE ID-nya saja. KHUSUS untuk kolom "agama_id", JANGAN tulis angka ID—tuliskan NAMA AGAMANYA secara langsung (contoh: "Islam", "Kristen", "Katholik", "Hindu", "Budha", "Khonghucu")!
+5. PEMETAAN KHUSUS KOLOM PENDIDIKAN PADA KARTU KELUARGA (KK):
+   - Kolom "Pendidikan" pada Tabel Atas KK WAJIB dimasukkan ke **"pendidikan_kk_id"** (BUKAN pendidikan_sedang_id!).
    - Cocokkan teks pendidikan tiap anggota keluarga dengan tepat:
      * "TIDAK/BELUM SEKOLAH" -> ID 1
      * "BELUM TAMAT SD/SEDERAJAT" -> ID 2
@@ -1456,18 +1679,16 @@ Aturan Wajib Ekstraksi & Pemetaan:
      * "SLTA/SEDERAJAT" -> ID 5
      * "DIPLOMA I/II" -> ID 6
      * "AKADEMI/DIPLOMA III/S. MUDA" -> ID 7
-     * "DIPLOMA IV/STRATA I" -> ID 8 (Catatan: jika nama memiliki gelar sarjana seperti S.Pd, S.E, S.H, S.Kom, S.Sos, S.Ag, S.T, S.Kep, maka pendidikannya adalah DIPLOMA IV/STRATA I = ID 8!)
+     * "DIPLOMA IV/STRATA I" -> ID 8 (atau jika nama memiliki gelar sarjana seperti S.Pd, S.E, S.H, S.Kom, S.Sos, S.Ag, S.T, S.Kep)
      * "STRATA II" -> ID 9 (gelar M.Pd, M.Si, M.M, dll.)
      * "STRATA III" -> ID 10 (gelar Dr., Ph.D)
-   - Untuk **"pendidikan_sedang_id"**, biarkan kosong "" jika dokumen berupa Kartu Keluarga standar yang tidak mencantumkan kolom pendidikan sedang ditempuh.
-4. FORMAT TANGGAL: Untuk kolom tanggal (seperti tanggallahir, tanggalperkawinan, tanggalperceraian, tanggal_akhir_pasport), tuliskan tanggal sebagai teks berformat DD/MM/YYYY (contoh: "31/12/1990" atau "17/09/1993"), sesuai dengan contoh format pada template Excel.
-5. DOKUMEN KARTU KELUARGA (KK) / DAFTAR KELUARGA:
-   - Buat 1 objek baris terpisah untuk SETIAP anggota keluarga secara berurutan dari atas ke bawah.
+   - Untuk **"pendidikan_sedang_id"**, biarkan kosong "" jika dokumen berupa Kartu Keluarga standar.
+6. FORMAT TANGGAL: Untuk kolom tanggal (seperti tanggallahir, tanggalperkawinan, tanggalperceraian, tanggal_akhir_pasport), tuliskan tanggal sebagai teks berformat DD/MM/YYYY (contoh: "21/06/1984" atau "17/09/1993"), sesuai dengan contoh format pada template Excel.
+7. DATA HEADER KELUARGA:
    - Salin data wilayah & induk keluarga yang berlaku sama (alamat, dusun, rw, rt, nomor_kk) ke SEMUA baris anggota keluarga tersebut.
-   - Pastikan NIK (16 digit) dan Nomor KK (16 digit) terbaca lengkap dan akurat tanpa spasi.
-   - Isi nama_ayah dan nama_ibu sesuai yang tercantum di kolom nama orang tua pada tabel bawah KK.
-6. Jika ada kolom nomor urut otomatis (seperti "No" atau "No.") dan tidak tertulis di dokumen, isi berurutan mulai dari ${nextAutoNumber}.
-${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
+   - Pastikan NIK (16 digit) dan Nomor KK (16 digit) terbaca lengkap dan akurat tanpa spasi.${(activeRegion.rt || activeRegion.rw) ? `\n   - PENETAPAN WILAYAH BATCH AKTIF: Pengguna telah menetapkan${activeRegion.rt ? ` RT = "${activeRegion.rt}"` : ''}${activeRegion.rw ? ` RW = "${activeRegion.rw}"` : ''}. Wajib gunakan nilai tersebut untuk kolom rt dan/atau rw pada semua baris!` : ''}
+8. Jika ada kolom nomor urut otomatis (seperti "No" atau "No.") dan tidak tertulis di dokumen, isi berurutan mulai dari ${nextAutoNumber}.
+${extraContext ? `9. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
 
             const payload = {
                 contents: [
@@ -1488,7 +1709,7 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                     responseMimeType: "application/json",
                     responseSchema: {
                         type: "ARRAY",
-                        description: "Daftar baris data hasil pemindaian foto dokumen sesuai kolom dan kategori Sheet 1 template Excel.",
+                        description: "Daftar baris data hasil pemindaian foto dokumen sesuai kolom Sheet 1 dan kode Sheet 2.",
                         items: {
                             type: "OBJECT",
                             properties: rowProperties,
@@ -1519,21 +1740,66 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                     const val = obj[`col_${idx}`];
                     return val !== undefined && val !== null ? String(val).trim() : '';
                 });
-                const values = normalizeExtractedRowWithCodeMaps(rawValues, detectedHeaders);
+                const normalizedValues = normalizeExtractedRowWithCodeMaps(rawValues, detectedHeaders);
+                const values = applyActiveRegionToRowValues(normalizedValues, detectedHeaders);
                 return {
                     id: 'row_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
                     photoThumb: photoItem.dataUrl,
                     photoName: photoItem.name,
-                    values: values
+                    values: values,
+                    warningNote: ''
+                };
+            });
+        }
+
+        /**
+         * Validasi konsistensi keluarga pada batch hasil scan KK:
+         * Mendeteksi jika nama_ayah / nama_ibu Kepala Keluarga atau Istri tertukar dengan namanya sendiri
+         * atau tertukar dengan nama pasangan/anaknya, lalu memberi tanda peringatan untuk diperiksa.
+         */
+        function validateKkFamilyBatch(rowsBatch, headersList) {
+            if (!Array.isArray(rowsBatch) || rowsBatch.length === 0) return rowsBatch;
+
+            const namaIdx = headersList.findIndex(h => h.trim().toLowerCase() === 'nama');
+            const ayahIdx = headersList.findIndex(h => h.trim().toLowerCase() === 'nama_ayah');
+            const ibuIdx = headersList.findIndex(h => h.trim().toLowerCase() === 'nama_ibu');
+            const kkLevelIdx = headersList.findIndex(h => h.trim().toLowerCase() === 'kk_level');
+
+            if (namaIdx === -1 || (ayahIdx === -1 && ibuIdx === -1)) return rowsBatch;
+
+            return rowsBatch.map(rowObj => {
+                const vals = rowObj.values;
+                const personName = String(vals[namaIdx] || '').trim().toUpperCase();
+                const ayahName = ayahIdx !== -1 ? String(vals[ayahIdx] || '').trim().toUpperCase() : '';
+                const ibuName = ibuIdx !== -1 ? String(vals[ibuIdx] || '').trim().toUpperCase() : '';
+                const kkLevel = kkLevelIdx !== -1 ? String(vals[kkLevelIdx] || '').trim() : '';
+                const warnings = [];
+
+                if (personName && ayahName && personName === ayahName) {
+                    warnings.push('Nama Ayah sama dengan nama sendiri');
+                }
+                if (personName && ibuName && personName === ibuName) {
+                    warnings.push('Nama Ibu sama dengan nama sendiri');
+                }
+                if ((kkLevel === '1' || kkLevel === '3') && personName) {
+                    if (ayahName === personName || ibuName === personName) {
+                        warnings.push('Cek kolom nama_ayah & nama_ibu pada tabel bawah KK');
+                    }
+                }
+
+                return {
+                    ...rowObj,
+                    warningNote: warnings.join('; ')
                 };
             });
         }
 
         /**
          * Post-processor deterministik:
-         * 1. Menormalkan kolom tanggal (tanggallahir, dll.) ke format DD/MM/YYYY (seperti "17/09/1993")
-         * 2. Mengonversi label teks kategori (misal "LAKI-LAKI", "ISLAM", "DIPLOMA IV/STRATA I", "KEPALA KELUARGA")
-         *    menjadi angka kode ID yang tepat sesuai kamus "Kode Data" tanpa salah tangkap substring.
+         * 1. Menormalkan kolom tanggal (tanggallahir, dll.) ke format DD/MM/YYYY
+         * 2. Memastikan agama_id menggunakan nama agama langsung ("Islam", "Kristen", dll.)
+         * 3. Mengonversi label teks kategori lain (sex, pendidikan_kk_id, pekerjaan_id, status_kawin, kk_level, dll.)
+         *    menjadi angka kode ID yang tepat sesuai kamus Sheet 2.
          */
         function normalizeExtractedRowWithCodeMaps(rowValues, headersList) {
             const educationKkSynonyms = [
@@ -1570,6 +1836,11 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                     return normalizeDateString(cleanVal, sampleForCol);
                 }
 
+                // Khusus agama_id: gunakan nama agamanya langsung
+                if (hdrName === 'agama_id') {
+                    return normalizeReligionValue(cleanVal);
+                }
+
                 const codeMap = columnCodeMaps[hdrName];
                 if (!codeMap) return cleanVal;
 
@@ -1582,7 +1853,6 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                     return codeMap.labelToId[lowerVal];
                 }
 
-                // Pencocokan khusus untuk pendidikan_kk_id menggunakan daftar sinonim presisi
                 if (hdrName === 'pendidikan_kk_id') {
                     for (const rule of educationKkSynonyms) {
                         if (rule.patterns.some(p => lowerVal === p || lowerVal.includes(p))) {
@@ -1592,7 +1862,6 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                     }
                 }
 
-                // Pencocokan parsial aman (mencegah "tamat sd" tertukar dengan "belum tamat sd")
                 for (const [labelKey, codeId] of Object.entries(codeMap.labelToId)) {
                     if (labelKey.length >= 4 && (labelKey === lowerVal || labelKey.includes(lowerVal))) {
                         if (lowerVal.includes('tamat') && !lowerVal.includes('belum') && labelKey.includes('belum')) {
@@ -1613,12 +1882,12 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                 const currentPendId = String(normalizedRow[pendKkIdx] || '');
                 const pendCodeMap = columnCodeMaps['pendidikan_kk_id'];
 
-                if (/(?:^|\s|[A-Z])S\.(Pd|E|H|Kom|Sos|Ag|T|Kep|IP|Si|Pt|Gz|Farm|Hum|Psi|KM)\b/i.test(namaText)) {
+                if (/(?:^|[\s.,])S\.(Pd|E|H|Kom|Sos|Ag|T|Kep|IP|Si|Pt|Gz|Farm|Hum|Psi|KM)\b/i.test(namaText)) {
                     const s1Id = resolveTargetLabelId(pendCodeMap, 'DIPLOMA IV/ STRATA I');
                     if (s1Id && (!currentPendId || ['1', '2', '3', '4', '5'].includes(currentPendId))) {
                         normalizedRow[pendKkIdx] = s1Id;
                     }
-                } else if (/(?:^|\s|[A-Z])M\.(Pd|Si|M|H|Kom|Kes|Ag|T|Hum)\b/i.test(namaText)) {
+                } else if (/(?:^|[\s.,])M\.(Pd|Si|M|H|Kom|Kes|Ag|T|Hum)\b/i.test(namaText)) {
                     const s2Id = resolveTargetLabelId(pendCodeMap, 'STRATA II');
                     if (s2Id && (!currentPendId || ['1', '2', '3', '4', '5', '8'].includes(currentPendId))) {
                         normalizedRow[pendKkIdx] = s2Id;
@@ -1629,64 +1898,14 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
             return normalizedRow;
         }
 
-        /**
-         * Memproses antrean foto dokumen satu per satu dan memasukkan hasilnya ke tabel
-         */
-        async function processPhotoQueue() {
-            if (detectedHeaders.length === 0) {
-                showToast('Silakan unggah template Excel terlebih dahulu pada Langkah 1.', 'warning');
-                return;
-            }
-
-            const pendingPhotos = photoQueue.filter(p => p.status === 'pending' || p.status === 'error');
-            if (pendingPhotos.length === 0) {
-                showToast('Tidak ada foto baru di antrean untuk dipindai.', 'info');
-                return;
-            }
-
-            const scanBtn = document.getElementById('startScanBtn');
-            const progressInfo = document.getElementById('scanProgressInfo');
-            scanBtn.disabled = true;
-
-            let successCount = 0;
-            for (let i = 0; i < pendingPhotos.length; i++) {
-                const photo = pendingPhotos[i];
-                photo.status = 'scanning';
-                renderPhotoQueue();
-                progressInfo.textContent = `Memindai dokumen ${i + 1} dari ${pendingPhotos.length} (${photo.name})...`;
-
-                try {
-                    const newRows = await extractDataFromPhotoWithGemini(photo);
-                    extractedRows.push(...newRows);
-                    photo.status = 'done';
-                    successCount++;
-                    saveRowsToLocalStorage();
-                    renderResultTable();
-                } catch (err) {
-                    console.error(err);
-                    photo.status = 'error';
-                    photo.errorMsg = err.message;
-                    showToast(`Gagal memindai "${photo.name}". Periksa koneksi atau Pengaturan API Key.`, 'error');
-                }
-                renderPhotoQueue();
-            }
-
-            scanBtn.disabled = false;
-            progressInfo.textContent = `Selesai memindai ${successCount} dari ${pendingPhotos.length} dokumen.`;
-            if (successCount > 0) {
-                showToast(`Berhasil mengekstrak data dari ${successCount} foto dokumen!`, 'success');
-            }
-        }
-
         // =========================================================================
-        // LANGKAH 3: TABEL INTERAKTIF, FORMULIR DETAIL & EKSPOR KE FILE EXCEL
+        // LANGKAH 3: TABEL PRATINJAU INTERAKTIF, EDIT & EKSPOR EXCEL
         // =========================================================================
         function renderResultTable() {
             const thead = document.getElementById('resultTableHead');
             const tbody = document.getElementById('resultTableBody');
             const hideEmptyCols = document.getElementById('hideEmptyColsCheckbox')?.checked || false;
             const visibleColsSummary = document.getElementById('visibleColsSummary');
-
             document.getElementById('extractedRowCount').textContent = extractedRows.length;
 
             if (detectedHeaders.length === 0) {
@@ -1701,7 +1920,7 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                 if (!hideEmptyCols || extractedRows.length === 0) {
                     visibleColIndices.push(idx);
                 } else {
-                    const hasAnyValue = extractedRows.some(rowObj => String(rowObj.values[idx] || '').trim() !== '');
+                    const hasAnyValue = extractedRows.some(r => String(r.values[idx] || '').trim() !== '');
                     if (hasAnyValue) visibleColIndices.push(idx);
                 }
             });
@@ -1711,11 +1930,18 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
             }
 
             let headHtml = `<tr>
-                <th class="px-3 py-3 text-left text-xs font-bold text-slate-600 uppercase tracking-wider w-16">Bukti</th>`;
+                <th class="px-3 py-3 text-left text-xs font-bold text-slate-600 uppercase tracking-wider w-20">Bukti</th>`;
             visibleColIndices.forEach(idx => {
                 const h = detectedHeaders[idx];
+                const hLower = h.trim().toLowerCase();
                 const colLetter = XLSX.utils.encode_col(idx);
-                headHtml += `<th class="px-3 py-3 text-left text-xs font-bold text-slate-700 tracking-wider min-w-[145px]">
+                let minWidthCls = 'min-w-[155px]';
+                if (hLower === 'nama') minWidthCls = 'min-w-[235px]';
+                else if (hLower === 'alamat') minWidthCls = 'min-w-[220px]';
+                else if (hLower === 'nama_ayah' || hLower === 'nama_ibu') minWidthCls = 'min-w-[200px]';
+                else if (hLower === 'nik' || hLower === 'no_kk') minWidthCls = 'min-w-[180px]';
+
+                headHtml += `<th class="px-3 py-3 text-left text-xs font-bold text-slate-700 tracking-wider ${minWidthCls}">
                     <span class="text-[10px] font-mono-code text-emerald-700 bg-emerald-50 px-1 rounded mr-1">${colLetter}</span>${escapeHtml(h)}
                 </th>`;
             });
@@ -1723,9 +1949,8 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
             thead.innerHTML = headHtml;
 
             if (extractedRows.length === 0) {
-                const colSpanCount = visibleColIndices.length + 2;
-                tbody.innerHTML = `<tr><td colspan="${colSpanCount}" class="px-4 py-10 text-center text-sm text-slate-400">
-                    Belum ada data hasil scan untuk Sheet 1 ("${escapeHtml(selectedSheetName)}"). Ambil foto dokumen fisik Anda lalu klik "Scan &amp; Masukkan ke Tabel".
+                tbody.innerHTML = `<tr><td colspan="${visibleColIndices.length + 2}" class="px-4 py-10 text-center text-sm text-slate-400">
+                    Belum ada data hasil scan. Ambil foto dokumen fisik Anda lalu klik "Scan &amp; Masukkan ke Tabel".
                 </td></tr>`;
                 return;
             }
@@ -1736,10 +1961,13 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                 tr.className = 'hover:bg-slate-50/80 transition';
 
                 let rowHtml = `<td class="px-3 py-2 whitespace-nowrap">
-                    ${rowObj.photoThumb
-                        ? `<img src="${rowObj.photoThumb}" onclick="openImagePreview('${rowObj.photoThumb}', '${escapeHtml(rowObj.photoName)}')" title="Klik untuk perbesar foto asli" class="w-10 h-10 rounded-lg object-cover border border-slate-200 cursor-zoom-in">`
-                        : `<span class="inline-flex w-10 h-10 rounded-lg bg-slate-100 text-slate-400 items-center justify-center text-[10px]">Manual</span>`
-                    }
+                    <div class="flex flex-col items-start gap-1">
+                        ${rowObj.photoThumb
+                            ? `<img src="${rowObj.photoThumb}" onclick="openImagePreview('${rowObj.photoThumb}', '${escapeHtml(rowObj.photoName)}')" title="Klik untuk perbesar foto asli" class="w-10 h-10 rounded-lg object-cover border border-slate-200 cursor-zoom-in">`
+                            : `<span class="inline-flex w-10 h-10 rounded-lg bg-slate-100 text-slate-400 items-center justify-center text-[10px]">Manual</span>`
+                        }
+                        ${rowObj.warningNote ? `<span title="${escapeHtml(rowObj.warningNote)}" class="px-1.5 py-0.5 text-[9px] font-semibold rounded bg-amber-100 text-amber-800 border border-amber-300">Cek Ayah/Ibu</span>` : ''}
+                    </div>
                 </td>`;
 
                 visibleColIndices.forEach(cIdx => {
@@ -1747,7 +1975,24 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                     const hdrLower = (detectedHeaders[cIdx] || '').trim().toLowerCase();
                     const codeMap = columnCodeMaps[hdrLower];
 
-                    if (codeMap) {
+                    if (hdrLower === 'agama_id') {
+                        const religionOptions = [`<option value="">-- Kosong --</option>`];
+                        const availableReligions = getAvailableReligionNames();
+                        availableReligions.forEach(relName => {
+                            const selectedAttr = cellVal.toLowerCase() === relName.toLowerCase() ? 'selected' : '';
+                            religionOptions.push(`<option value="${escapeHtml(relName)}" ${selectedAttr}>${escapeHtml(relName)}</option>`);
+                        });
+                        if (cellVal !== '' && !availableReligions.some(r => r.toLowerCase() === cellVal.toLowerCase())) {
+                            religionOptions.push(`<option value="${escapeHtml(cellVal)}" selected>${escapeHtml(cellVal)}</option>`);
+                        }
+
+                        rowHtml += `<td class="px-2 py-1.5 align-middle min-w-[160px]">
+                            <select onchange="updateCellData(${rIdx}, ${cIdx}, this.value)"
+                                class="w-full rounded-lg border border-emerald-200/80 bg-emerald-50/40 hover:border-emerald-400 focus:border-emerald-600 focus:bg-white px-2 py-1.5 text-xs font-medium text-slate-800 focus:outline-none transition">
+                                ${religionOptions.join('')}
+                            </select>
+                        </td>`;
+                    } else if (codeMap) {
                         const optionsHtml = [`<option value="">-- Kosong --</option>`];
                         Object.entries(codeMap.idToLabel).forEach(([codeId, labelText]) => {
                             const selectedAttr = cellVal === codeId ? 'selected' : '';
@@ -1757,19 +2002,14 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                             optionsHtml.push(`<option value="${escapeHtml(cellVal)}" selected>${escapeHtml(cellVal)}</option>`);
                         }
 
-                        rowHtml += `<td class="px-2 py-1.5 align-middle min-w-[185px]">
+                        rowHtml += `<td class="px-2 py-1.5 align-middle min-w-[190px]">
                             <select onchange="updateCellData(${rIdx}, ${cIdx}, this.value)"
                                 class="w-full rounded-lg border border-emerald-200/80 bg-emerald-50/40 hover:border-emerald-400 focus:border-emerald-600 focus:bg-white px-2 py-1.5 text-xs font-medium text-slate-800 focus:outline-none transition">
                                 ${optionsHtml.join('')}
                             </select>
                         </td>`;
                     } else {
-                        const extraWideCols = ['nama', 'alamat', 'nama_ayah', 'nama_ibu'];
-                        const idWideCols = ['nik', 'no_kk', 'nomor_kk'];
-                        const minWClass = extraWideCols.includes(hdrLower)
-                            ? 'min-w-[235px]'
-                            : (idWideCols.includes(hdrLower) ? 'min-w-[190px]' : 'min-w-[135px]');
-                        rowHtml += `<td class="px-2 py-1.5 align-middle ${minWClass}">
+                        rowHtml += `<td class="px-2 py-1.5 align-middle">
                             <input type="text"
                                 value="${escapeHtml(cellVal)}"
                                 onchange="updateCellData(${rIdx}, ${cIdx}, this.value)"
@@ -1778,10 +2018,9 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                     }
                 });
 
-                // Tombol Aksi (Edit Detail Lengkap & Hapus Baris)
                 rowHtml += `<td class="px-3 py-2 text-center whitespace-nowrap">
                     <div class="inline-flex items-center gap-1">
-                        <button type="button" onclick="openRowDetailModal(${rIdx})" title="Edit semua kolom dalam bentuk formulir" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition">
+                        <button type="button" onclick="openRowDetailModal(${rIdx})" title="Edit semua 43 kolom dalam tampilan formulir" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                             </svg>
@@ -1799,28 +2038,110 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
             });
         }
 
-        function toggleUpsertKeyBox() {
-            const mode = document.querySelector('input[name="exportMode"]:checked')?.value || 'append';
-            const box = document.getElementById('upsertKeyContainer');
-            if (!box) return;
-            if (mode === 'upsert') {
-                box.classList.remove('hidden');
-            } else {
-                box.classList.add('hidden');
+        function updateCellData(rowIdx, colIdx, newValue) {
+            if (extractedRows[rowIdx]) {
+                const rawHdr = detectedHeaders[colIdx] || '';
+                const hdrLower = rawHdr.trim().toLowerCase();
+                let finalVal = newValue;
+                if (isDateColumnName(rawHdr)) {
+                    const sampleForCol = (sampleColumnValues[colIdx] || '').split(',')[0].trim();
+                    finalVal = normalizeDateString(newValue, sampleForCol);
+                } else if (hdrLower === 'agama_id') {
+                    finalVal = normalizeReligionValue(newValue);
+                }
+                extractedRows[rowIdx].values[colIdx] = finalVal;
+                // Perbarui status peringatan Ayah/Ibu jika nama/nama_ayah/nama_ibu diubah
+                const updatedBatch = validateKkFamilyBatch([extractedRows[rowIdx]], detectedHeaders);
+                extractedRows[rowIdx] = updatedBatch[0];
+                saveRowsToLocalStorage();
+                renderResultTable();
             }
         }
 
-        function updateCellData(rowIdx, colIdx, newValue) {
-            if (extractedRows[rowIdx]) {
-                const rawHeader = detectedHeaders[colIdx] || '';
-                let cleanValue = String(newValue ?? '').trim();
-                if (isDateColumnName(rawHeader)) {
-                    const sampleForCol = (sampleColumnValues[colIdx] || '').split(',')[0].trim();
-                    cleanValue = normalizeDateString(cleanValue, sampleForCol);
-                }
-                extractedRows[rowIdx].values[colIdx] = cleanValue;
-                saveRowsToLocalStorage();
+        function openRowDetailModal(rowIdx) {
+            const rowObj = extractedRows[rowIdx];
+            if (!rowObj) return;
+
+            document.getElementById('rowDetailTitle').textContent = `Edit Detail Lengkap — Baris #${rowIdx + 1}`;
+            const photoPane = document.getElementById('rowDetailPhotoPane');
+            const photoImg = document.getElementById('rowDetailPhotoImg');
+            if (rowObj.photoThumb) {
+                photoImg.src = rowObj.photoThumb;
+                photoPane.classList.remove('hidden');
+            } else {
+                photoPane.classList.add('hidden');
             }
+
+            const fieldsPane = document.getElementById('rowDetailFieldsPane');
+            fieldsPane.innerHTML = '';
+
+            detectedHeaders.forEach((colName, colIdx) => {
+                const colLetter = XLSX.utils.encode_col(colIdx);
+                const keyLower = colName.trim().toLowerCase();
+                const codeMap = columnCodeMaps[keyLower];
+                const currentVal = rowObj.values[colIdx] !== undefined ? rowObj.values[colIdx] : '';
+
+                const fieldWrapper = document.createElement('div');
+                fieldWrapper.className = 'bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+
+                let controlHtml = '';
+                if (keyLower === 'agama_id') {
+                    const options = [`<option value="">-- Kosong --</option>`];
+                    const availableReligions = getAvailableReligionNames();
+                    availableReligions.forEach(relName => {
+                        const sel = currentVal.toLowerCase() === relName.toLowerCase() ? 'selected' : '';
+                        options.push(`<option value="${escapeHtml(relName)}" ${sel}>${escapeHtml(relName)}</option>`);
+                    });
+                    if (currentVal !== '' && !availableReligions.some(r => r.toLowerCase() === currentVal.toLowerCase())) {
+                        options.push(`<option value="${escapeHtml(currentVal)}" selected>${escapeHtml(currentVal)}</option>`);
+                    }
+                    controlHtml = `<select onchange="updateCellData(${rowIdx}, ${colIdx}, this.value)" class="w-full sm:w-7/12 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none">${options.join('')}</select>`;
+                } else if (codeMap) {
+                    const options = [`<option value="">-- Kosong --</option>`];
+                    Object.entries(codeMap.idToLabel).forEach(([id, lbl]) => {
+                        const sel = currentVal === id ? 'selected' : '';
+                        options.push(`<option value="${escapeHtml(id)}" ${sel}>${escapeHtml(id)} — ${escapeHtml(lbl)}</option>`);
+                    });
+                    if (currentVal !== '' && codeMap.idToLabel[currentVal] === undefined) {
+                        options.push(`<option value="${escapeHtml(currentVal)}" selected>${escapeHtml(currentVal)}</option>`);
+                    }
+                    controlHtml = `<select onchange="updateCellData(${rowIdx}, ${colIdx}, this.value)" class="w-full sm:w-7/12 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none">${options.join('')}</select>`;
+                } else {
+                    controlHtml = `<input type="text" value="${escapeHtml(currentVal)}" onchange="updateCellData(${rowIdx}, ${colIdx}, this.value)" class="w-full sm:w-7/12 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none">`;
+                }
+
+                fieldWrapper.innerHTML = `
+                    <div class="flex items-center gap-2 sm:w-5/12">
+                        <span class="px-1.5 py-0.5 text-[10px] font-mono-code font-bold bg-emerald-100 text-emerald-800 rounded">${colLetter}</span>
+                        <span class="text-xs font-semibold text-slate-800">${escapeHtml(colName)}</span>
+                    </div>
+                    ${controlHtml}
+                `;
+                fieldsPane.appendChild(fieldWrapper);
+            });
+
+            document.getElementById('rowDetailModal').classList.remove('hidden');
+        }
+
+        function closeRowDetailModal() {
+            document.getElementById('rowDetailModal')?.classList.add('hidden');
+        }
+
+        function addEmptyManualRow() {
+            if (detectedHeaders.length === 0) {
+                showToast('Muat template Excel terlebih dahulu agar kolom tersedia.', 'warning');
+                return;
+            }
+            const emptyVals = applyActiveRegionToRowValues(detectedHeaders.map(() => ''), detectedHeaders);
+            extractedRows.push({
+                id: 'manual_' + Date.now(),
+                photoThumb: '',
+                photoName: 'Input Manual',
+                values: emptyVals,
+                warningNote: ''
+            });
+            saveRowsToLocalStorage();
+            renderResultTable();
         }
 
         function deleteExtractedRow(rowIdx) {
@@ -1829,122 +2150,20 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
             renderResultTable();
         }
 
-        function addEmptyRow() {
-            if (detectedHeaders.length === 0) {
-                showToast('Muat template Excel terlebih dahulu pada Langkah 1.', 'warning');
-                return;
-            }
-            extractedRows.push({
-                id: 'manual_' + Date.now(),
-                photoThumb: '',
-                photoName: 'Input Manual',
-                values: detectedHeaders.map(() => '')
-            });
-            saveRowsToLocalStorage();
-            renderResultTable();
-        }
-
-        function confirmClearRows() {
+        function confirmClearAllRows() {
             if (extractedRows.length === 0) return;
-            openConfirmDialog(
-                'Kosongkan Semua Hasil Scan?',
-                `Seluruh ${extractedRows.length} baris data pada tabel pratinjau akan dihapus.`,
-                () => {
-                    extractedRows = [];
-                    saveRowsToLocalStorage();
-                    renderResultTable();
-                    showToast('Tabel hasil scan telah dikosongkan.', 'info');
-                }
-            );
-        }
-
-        function copyTableToClipboard() {
-            if (extractedRows.length === 0) {
-                showToast('Belum ada data untuk disalin.', 'warning');
-                return;
-            }
-            const tsvLines = extractedRows.map(row =>
-                detectedHeaders.map((_, idx) => String(row.values[idx] ?? '').replace(/\t|\n/g, ' ')).join('\t')
-            );
-            const tsvText = tsvLines.join('\n');
-
-            const tempArea = document.createElement('textarea');
-            tempArea.value = tsvText;
-            document.body.appendChild(tempArea);
-            tempArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempArea);
-
-            showToast('Data disalin! Atur format sel tujuan di Excel ke "Text" sebelum Paste agar data tidak berubah saat disorot.', 'success');
-        }
-
-        function openRowDetailModal(rowIdx) {
-            const rowObj = extractedRows[rowIdx];
-            if (!rowObj) return;
-
-            const modal = document.getElementById('rowDetailModal');
-            const titleEl = document.getElementById('rowDetailModalTitle');
-            const container = document.getElementById('rowDetailFieldsContainer');
-            if (!modal || !container) return;
-
-            titleEl.textContent = `Edit Detail Lengkap — Baris #${rowIdx + 1}`;
-            container.innerHTML = '';
-
-            detectedHeaders.forEach((colName, cIdx) => {
-                const colLetter = XLSX.utils.encode_col(cIdx);
-                const hdrLower = colName.trim().toLowerCase();
-                const codeMap = columnCodeMaps[hdrLower];
-                const currentVal = rowObj.values[cIdx] !== undefined ? rowObj.values[cIdx] : '';
-
-                const fieldWrapper = document.createElement('div');
-                fieldWrapper.className = 'space-y-1 bg-slate-50/70 border border-slate-200/80 rounded-xl p-2.5';
-
-                let inputControlHtml = '';
-                if (codeMap) {
-                    const optionsHtml = [`<option value="">-- Kosong --</option>`];
-                    Object.entries(codeMap.idToLabel).forEach(([codeId, labelText]) => {
-                        const selectedAttr = currentVal === codeId ? 'selected' : '';
-                        optionsHtml.push(`<option value="${escapeHtml(codeId)}" ${selectedAttr}>${escapeHtml(codeId)} — ${escapeHtml(labelText)}</option>`);
-                    });
-                    if (currentVal !== '' && codeMap.idToLabel[currentVal] === undefined) {
-                        optionsHtml.push(`<option value="${escapeHtml(currentVal)}" selected>${escapeHtml(currentVal)}</option>`);
-                    }
-                    inputControlHtml = `
-                        <select onchange="updateCellData(${rowIdx}, ${cIdx}, this.value); renderResultTable();"
-                            class="w-full rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-emerald-600 focus:outline-none">
-                            ${optionsHtml.join('')}
-                        </select>
-                    `;
-                } else {
-                    inputControlHtml = `
-                        <input type="text"
-                            value="${escapeHtml(currentVal)}"
-                            onchange="updateCellData(${rowIdx}, ${cIdx}, this.value); renderResultTable();"
-                            placeholder="Isi ${escapeHtml(colName)}..."
-                            class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-600 focus:outline-none">
-                    `;
-                }
-
-                fieldWrapper.innerHTML = `
-                    <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                        <span class="px-1.5 py-0.5 text-[10px] font-mono-code font-bold bg-emerald-100 text-emerald-800 rounded">${colLetter}</span>
-                        <span class="truncate" title="${escapeHtml(colName)}">${escapeHtml(colName)}</span>
-                    </label>
-                    ${inputControlHtml}
-                `;
-                container.appendChild(fieldWrapper);
+            openConfirmModal('Hapus Semua Baris?', 'Seluruh baris hasil pemindaian pada tabel pratinjau akan dihapus.', () => {
+                extractedRows = [];
+                saveRowsToLocalStorage();
+                renderResultTable();
+                showToast('Semua baris tabel berhasil dikosongkan.', 'info');
             });
-
-            modal.classList.remove('hidden');
-        }
-
-        function closeRowDetailModal() {
-            document.getElementById('rowDetailModal')?.classList.add('hidden');
         }
 
         /**
-         * Menggabungkan hasil scan ke Sheet 1 template Excel asli dan mengunduhnya
-         * dengan format sel Teks (@) agar isi sel tidak berubah saat disorot/diedit di Excel.
+         * Menggabungkan hasil scan ke dalam Sheet 1 file template Excel asli,
+         * memformat seluruh sel menjadi Teks (@) menggantikan General agar isi sel tidak berubah saat disorot,
+         * dan mengunduhnya sebagai file .xlsx.
          */
         function exportToExcelTemplate() {
             if (!workbookBase64 || detectedHeaders.length === 0) {
@@ -1958,40 +2177,48 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
 
             try {
                 const uint8 = base64ToUint8Array(workbookBase64);
-                const wb = XLSX.read(uint8, { type: 'array', cellStyles: true });
-                const targetSheetName = wb.SheetNames[0];
-                const ws = wb.Sheets[targetSheetName];
+                const wb = XLSX.read(uint8, { type: 'array', cellStyles: true, cellDates: false });
+                const ws = wb.Sheets[selectedSheetName];
                 const exportMode = document.querySelector('input[name="exportMode"]:checked')?.value || 'append';
                 const upsertKeyIdx = parseInt(document.getElementById('upsertKeyColumnSelect')?.value || '0', 10);
-                const forceTextFormat = document.getElementById('forceTextFormatCheckbox')?.checked ?? true;
+                const forceTextFormat = document.getElementById('forceTextFormatCheckbox')?.checked !== false;
 
-                // Simpan style sel header asli sebelum menyusun ulang sheet
-                const headerCellStyles = {};
-                detectedHeaders.forEach((_, cIdx) => {
-                    const addr = XLSX.utils.encode_cell({ r: headerRowIndex, c: cIdx });
-                    if (ws[addr] && ws[addr].s) {
-                        headerCellStyles[cIdx] = ws[addr].s;
-                    }
+                const currentSheetAoA = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+
+                if (currentSheetAoA[headerRowIndex]) {
+                    detectedHeaders.forEach((hdrText, cIdx) => {
+                        currentSheetAoA[headerRowIndex][cIdx] = hdrText;
+                    });
+                }
+
+                for (let r = headerRowIndex + 1; r < currentSheetAoA.length; r++) {
+                    if (!currentSheetAoA[r]) continue;
+                    detectedHeaders.forEach((hdrText, cIdx) => {
+                        const rawExisting = currentSheetAoA[r][cIdx];
+                        if (rawExisting === undefined || rawExisting === null || String(rawExisting).trim() === '') return;
+                        if (isDateColumnName(hdrText)) {
+                            const sampleForCol = (sampleColumnValues[cIdx] || '').split(',')[0].trim();
+                            currentSheetAoA[r][cIdx] = normalizeDateString(rawExisting, sampleForCol);
+                        } else if (hdrText.trim().toLowerCase() === 'agama_id') {
+                            currentSheetAoA[r][cIdx] = normalizeReligionValue(rawExisting);
+                        }
+                    });
+                }
+
+                const formattedNewRows = extractedRows.map(rowObj => {
+                    const normalizedVals = normalizeExtractedRowWithCodeMaps(rowObj.values, detectedHeaders);
+                    return detectedHeaders.map((hdrText, colIdx) => {
+                        const raw = String(normalizedVals[colIdx] ?? '').trim();
+                        if (isDateColumnName(hdrText) && raw !== '') {
+                            const sampleForCol = (sampleColumnValues[colIdx] || '').split(',')[0].trim();
+                            return normalizeDateString(raw, sampleForCol);
+                        }
+                        if (hdrText.trim().toLowerCase() === 'agama_id' && raw !== '') {
+                            return normalizeReligionValue(raw);
+                        }
+                        return raw;
+                    });
                 });
-
-                const currentSheetAoA = getCleanSheetAoA(ws);
-
-                const formatCellVal = (rawStr, colIdx) => {
-                    const raw = String(rawStr ?? '').trim();
-                    const colHdr = detectedHeaders[colIdx] || '';
-                    if (isDateColumnName(colHdr)) {
-                        const sampleForCol = (sampleColumnValues[colIdx] || '').split(',')[0].trim();
-                        return normalizeDateString(raw, sampleForCol);
-                    }
-                    if (!forceTextFormat && raw !== '' && /^-?\d+(\.\d+)?$/.test(raw) && !raw.startsWith('0') && raw.length <= 12) {
-                        return Number(raw);
-                    }
-                    return raw;
-                };
-
-                const formattedNewRows = extractedRows.map(rowObj =>
-                    detectedHeaders.map((_, colIdx) => formatCellVal(rowObj.values[colIdx], colIdx))
-                );
 
                 let finalAoA = [];
                 if (exportMode === 'upsert') {
@@ -2042,51 +2269,53 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                     finalAoA.push(...formattedNewRows);
                 }
 
-                const updatedWs = XLSX.utils.aoa_to_sheet(finalAoA);
+                // Pastikan seluruh array bernilai string murni agar tidak ada kolom yang dianggap General/Number/Date
+                const textSafeAoA = finalAoA.map(row =>
+                    detectedHeaders.map((_, cIdx) => {
+                        const v = (row || [])[cIdx];
+                        return v !== undefined && v !== null ? String(v) : '';
+                    })
+                );
 
-                // Tetapkan format Teks (@) menggantikan General agar isi sel tidak berubah saat disorot/diedit di Excel
-                const maxColCount = detectedHeaders.length;
-                for (let r = 0; r < finalAoA.length; r++) {
-                    for (let cIdx = 0; cIdx < maxColCount; cIdx++) {
-                        const addr = XLSX.utils.encode_cell({ r, c: cIdx });
-                        const existingCell = updatedWs[addr];
-                        const isHeaderOrDate = (r === headerRowIndex) || isDateColumnName(detectedHeaders[cIdx] || '');
+                const updatedWs = XLSX.utils.aoa_to_sheet(textSafeAoA);
 
-                        if (forceTextFormat || isHeaderOrDate) {
-                            const strVal = (existingCell && existingCell.v !== undefined && existingCell.v !== null)
-                                ? String(existingCell.v)
-                                : '';
-                            const cellObj = existingCell || { t: 's', v: strVal };
-                            cellObj.t = 's';
-                            cellObj.v = strVal;
-                            cellObj.z = '@';
-                            if (r === headerRowIndex && headerCellStyles[cIdx]) {
-                                cellObj.s = { ...headerCellStyles[cIdx], numFmt: '@' };
-                            } else if (cellObj.s) {
-                                cellObj.s = { ...cellObj.s, numFmt: '@' };
-                            }
-                            updatedWs[addr] = cellObj;
+                // Ubah seluruh sel dari General menjadi Teks (@) agar isi sel tidak berubah saat disorot di Excel
+                if (forceTextFormat) {
+                    const totalRows = textSafeAoA.length;
+                    const totalCols = detectedHeaders.length;
+                    for (let r = 0; r < totalRows; r++) {
+                        for (let c = 0; c < totalCols; c++) {
+                            const cellAddr = XLSX.utils.encode_cell({ r, c });
+                            const valStr = textSafeAoA[r][c];
+                            const existingCell = updatedWs[cellAddr] || {};
+                            updatedWs[cellAddr] = {
+                                ...existingCell,
+                                t: 's',
+                                v: valStr,
+                                z: '@',
+                                s: {
+                                    ...(existingCell.s || {}),
+                                    numFmt: '@'
+                                }
+                            };
                         }
                     }
-                }
-
-                if (finalAoA.length > 0 && maxColCount > 0) {
                     updatedWs['!ref'] = XLSX.utils.encode_range({
                         s: { r: 0, c: 0 },
-                        e: { r: finalAoA.length - 1, c: maxColCount - 1 }
+                        e: { r: Math.max(0, totalRows - 1), c: Math.max(0, totalCols - 1) }
                     });
                 }
 
                 if (ws['!cols']) updatedWs['!cols'] = ws['!cols'];
                 if (ws['!merges']) updatedWs['!merges'] = ws['!merges'];
-                wb.Sheets[targetSheetName] = updatedWs;
+                wb.Sheets[selectedSheetName] = updatedWs;
 
                 const baseName = originalFileName.replace(/\.(xlsx|xlsm|xls|csv)$/i, '');
                 const dateStamp = new Date().toISOString().slice(0, 10);
                 const outFileName = `${baseName}_Terisi_${dateStamp}.xlsx`;
 
                 XLSX.writeFile(wb, outFileName, { cellStyles: true });
-                showToast(`Berhasil mengunduh "${outFileName}" (${extractedRows.length} baris, format Teks)!`, 'success');
+                showToast(`Berhasil mengunduh "${outFileName}" dengan format sel Teks (@)!`, 'success');
             } catch (err) {
                 console.error(err);
                 showToast('Terjadi kesalahan saat menyusun file Excel.', 'error');
@@ -2094,11 +2323,10 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
         }
 
         // =========================================================================
-        // PENYIMPANAN LOKAL (LOCALSTORAGE) & UTILITAS PENDUKUNG
+        // PENYIMPANAN LOCALSTORAGE, MODAL & NOTIFIKASI TOAST
         // =========================================================================
         function saveTemplateToLocalStorage() {
             try {
-                if (!workbookBase64) return;
                 const payload = {
                     workbookBase64,
                     originalFileName,
@@ -2107,133 +2335,142 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                     columnHints
                 };
                 localStorage.setItem(STORAGE_KEY_TEMPLATE, JSON.stringify(payload));
-            } catch (err) {
-                console.warn('Ukuran template melebihi batas localStorage, hanya aktif di sesi ini.', err);
+            } catch (e) {
+                console.warn('Ukuran template melebihi batas localStorage, tidak disimpan otomatis.');
             }
         }
 
         function saveRowsToLocalStorage() {
             try {
-                const lightRows = extractedRows.map(r => ({
+                const lightweightRows = extractedRows.map(r => ({
                     id: r.id,
                     photoThumb: '',
                     photoName: r.photoName,
-                    values: r.values
+                    values: r.values,
+                    warningNote: r.warningNote || ''
                 }));
-                localStorage.setItem(STORAGE_KEY_ROWS, JSON.stringify(lightRows));
-            } catch (err) {
-                console.warn('Gagal menyimpan baris ke localStorage:', err);
+                localStorage.setItem(STORAGE_KEY_ROWS, JSON.stringify(lightweightRows));
+            } catch (e) {
+                console.warn('Gagal menyimpan baris ke localStorage:', e);
             }
         }
 
-        function restoreFromLocalStorage() {
+        function restoreStateFromLocalStorage() {
+            const savedKey = localStorage.getItem(STORAGE_KEY_API);
+            if (savedKey) {
+                document.getElementById('apiKeyInput').value = savedKey;
+            }
+
             try {
-                const savedTpl = localStorage.getItem(STORAGE_KEY_TEMPLATE);
-                if (savedTpl) {
-                    const parsed = JSON.parse(savedTpl);
-                    if (parsed.workbookBase64) {
-                        workbookBase64 = parsed.workbookBase64;
-                        originalFileName = parsed.originalFileName || 'Template_Data.xlsx';
+                const rawTemplate = localStorage.getItem(STORAGE_KEY_TEMPLATE);
+                if (rawTemplate) {
+                    const meta = JSON.parse(rawTemplate);
+                    if (meta.workbookBase64) {
+                        workbookBase64 = meta.workbookBase64;
+                        originalFileName = meta.originalFileName || 'Template_Tersimpan.xlsx';
                         const uint8 = base64ToUint8Array(workbookBase64);
-                        workbookObj = XLSX.read(uint8, { type: 'array', cellStyles: true });
+                        workbookObj = XLSX.read(uint8, { type: 'array', cellDates: false });
 
-                        if (workbookObj && workbookObj.SheetNames && workbookObj.SheetNames.length > 0) {
-                            selectedSheetName = workbookObj.SheetNames[0];
-                            columnHints = parsed.columnHints || {};
-                            updateSheetRoleBadges();
-                            autoDetectHeaderRow();
+                        selectedSheetName = workbookObj.SheetNames[0];
+                        updateSheetRoleBadges();
+                        autoDetectHeaderRow();
 
-                            if (typeof parsed.headerRowIndex === 'number') {
-                                headerRowIndex = parsed.headerRowIndex;
-                                const headerRowSel = document.getElementById('headerRowSelector');
-                                if (headerRowSel) headerRowSel.value = headerRowIndex;
-                                parseColumnsFromSelectedHeader();
-                            }
-
-                            autoExtractWorkbookReferences(false);
-                            document.getElementById('excelFileNameDisplay').textContent = `File Aktif: ${originalFileName}`;
-                            document.getElementById('templateConfigPanel').classList.remove('hidden');
-                            document.getElementById('clearTemplateBtn').classList.remove('hidden');
-                            document.getElementById('infoBanner').classList.add('hidden');
+                        if (meta.headerRowIndex !== undefined) {
+                            headerRowIndex = meta.headerRowIndex;
+                            document.getElementById('headerRowSelector').value = headerRowIndex;
+                            parseColumnsFromSelectedHeader();
                         }
+                        if (meta.columnHints) {
+                            columnHints = meta.columnHints;
+                        }
+                        autoExtractWorkbookReferences(false);
+
+                        document.getElementById('excelFileNameDisplay').textContent = `File Aktif: ${originalFileName}`;
+                        document.getElementById('templateConfigPanel').classList.remove('hidden');
+                        document.getElementById('clearTemplateBtn').classList.remove('hidden');
                     }
                 }
+            } catch (e) {
+                console.warn('Gagal memulihkan template:', e);
+            }
 
-                const savedRows = localStorage.getItem(STORAGE_KEY_ROWS);
-                if (savedRows) {
-                    const parsedRows = JSON.parse(savedRows);
+            try {
+                const rawRows = localStorage.getItem(STORAGE_KEY_ROWS);
+                if (rawRows) {
+                    const parsedRows = JSON.parse(rawRows);
                     if (Array.isArray(parsedRows) && parsedRows.length > 0) {
+                        const normalizedList = parsedRows.map(r => ({
+                            ...r,
+                            values: detectedHeaders.length > 0
+                                ? normalizeExtractedRowWithCodeMaps(r.values || [], detectedHeaders)
+                                : (r.values || []),
+                            warningNote: r.warningNote || ''
+                        }));
                         extractedRows = detectedHeaders.length > 0
-                            ? parsedRows.map(r => ({
-                                ...r,
-                                values: normalizeExtractedRowWithCodeMaps(r.values || [], detectedHeaders)
-                            }))
-                            : parsedRows;
+                            ? validateKkFamilyBatch(normalizedList, detectedHeaders)
+                            : normalizedList;
+                        saveRowsToLocalStorage();
+                        renderResultTable();
                     }
                 }
-            } catch (err) {
-                console.warn('Gagal memulihkan sesi sebelumnya:', err);
+            } catch (e) {
+                console.warn('Gagal memulihkan baris data:', e);
             }
         }
 
-        async function fetchWithRetry(url, options, maxRetries = 4) {
-            let delay = 1000;
-            for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                try {
-                    const response = await fetch(url, options);
-                    if (!response.ok) {
-                        const errBody = await response.text();
-                        throw new Error(`HTTP ${response.status}: ${errBody.slice(0, 160)}`);
-                    }
-                    return await response.json();
-                } catch (err) {
-                    if (attempt === maxRetries) throw err;
-                    await new Promise(res => setTimeout(res, delay));
-                    delay *= 2;
-                }
+        function toggleSettingsModal(show) {
+            const modal = document.getElementById('settingsModal');
+            if (show) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function saveApiKeySetting() {
+            const val = document.getElementById('apiKeyInput').value.trim();
+            if (val) {
+                localStorage.setItem(STORAGE_KEY_API, val);
+                showToast('Gemini API Key berhasil disimpan di perangkat Anda.', 'success');
+            } else {
+                localStorage.removeItem(STORAGE_KEY_API);
+                showToast('API Key kustom dihapus.', 'info');
             }
+            toggleSettingsModal(false);
         }
 
-        function openConfirmDialog(title, message, onConfirm) {
-            document.getElementById('confirmDialogTitle').textContent = title;
-            document.getElementById('confirmDialogMessage').textContent = message;
-            pendingConfirmAction = onConfirm;
-            const yesBtn = document.getElementById('confirmDialogYesBtn');
-            yesBtn.onclick = () => {
-                closeConfirmDialog();
-                if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
-            };
-            document.getElementById('confirmDialogModal').classList.remove('hidden');
-        }
-
-        function closeConfirmDialog() {
-            document.getElementById('confirmDialogModal').classList.add('hidden');
-        }
-
-        function openImagePreview(src, caption) {
-            const modal = document.getElementById('imagePreviewModal');
-            document.getElementById('previewModalImg').src = src;
-            document.getElementById('previewModalCaption').textContent = caption || 'Pratinjau Dokumen';
-            modal.classList.remove('hidden');
+        function openImagePreview(src, title) {
+            document.getElementById('previewImageEl').src = src;
+            document.getElementById('previewImageTitle').textContent = title || 'Pratinjau Dokumen';
+            document.getElementById('imagePreviewModal').classList.remove('hidden');
         }
 
         function closeImagePreview() {
             document.getElementById('imagePreviewModal').classList.add('hidden');
         }
 
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMessage').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('customConfirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal(confirmed) {
+            document.getElementById('customConfirmModal').classList.add('hidden');
+            if (confirmed && typeof confirmCallback === 'function') {
+                confirmCallback();
+            }
+            confirmCallback = null;
+        }
+
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
-            if (!container) return;
-
-            const colors = {
-                success: 'bg-emerald-900 text-white border-emerald-700',
-                error: 'bg-rose-900 text-white border-rose-700',
-                warning: 'bg-amber-900 text-white border-amber-700',
-                info: 'bg-slate-900 text-white border-slate-700'
-            };
-
             const toast = document.createElement('div');
-            toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-lg transition-all duration-300 ${colors[type] || colors.info}`;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium pointer-events-auto transition-all duration-300`;
             toast.textContent = message;
             container.appendChild(toast);
 
@@ -2243,20 +2480,11 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
             }, 3800);
         }
 
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        function arrayBufferToBase64(uint8Array) {
+        function uint8ArrayToBase64(uint8) {
             let binary = '';
             const chunkSize = 0x8000;
-            for (let i = 0; i < uint8Array.length; i += chunkSize) {
-                binary += String.fromCharCode.apply(null, uint8Array.subarray(i, i + chunkSize));
+            for (let i = 0; i < uint8.length; i += chunkSize) {
+                binary += String.fromCharCode.apply(null, uint8.subarray(i, i + chunkSize));
             }
             return btoa(binary);
         }
@@ -2269,6 +2497,15 @@ ${extraContext ? `7. Konteks tambahan dari pengguna: "${extraContext}"` : ''}`;
                 bytes[i] = binaryString.charCodeAt(i);
             }
             return bytes;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
     </script>
 </body>
